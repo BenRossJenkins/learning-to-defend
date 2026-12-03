@@ -53,8 +53,8 @@ class Simulation:
         k = self.episode.ctrl_def[0]
         end_real, end_rl = self.real["dfn"][START + HORIZON, k], self.rl["dfn"][START + HORIZON, k]
         delta = end_rl - end_real
-        return pd.DataFrame({"defender_slot": k, "towards_own_goal_m": delta[:, 0],   # attack is towards +x, so own goal is +x "sideways_m": delta[:, 1],
-                             "distance_m": np.linalg.norm(delta, axis=1)})
+        return pd.DataFrame({"defender_slot": k, "towards_own_goal_m": delta[:, 0],   # attack is towards +x, so own goal is +x
+                             "sideways_m": delta[:, 1], "distance_m": np.linalg.norm(delta, axis=1)})
 
     def summary(self) -> str:
         return (f"frame {self.frame}: danger {self.real['danger'].sum():.1f} (real) vs {self.rl['danger'].sum():.1f} "
