@@ -22,22 +22,22 @@ No dataset says where a defender should have been. We only see what they did and
 
 One weakness of RL is that agents learn whatever works in their simulator, even moves that would fail in a real match. The steps below are built to prevent that.
 
-1. **Causal anchor.** An AIPW estimate, cross-fitted by match, measures what covering a passing lane really does. In comparable situations, it cuts the chance an option is played by 10% and completed by 19%.
-2. **A reactive world.** Causal transformers trained on real play give behaviour models for defenders and attackers, each reading 4 s of history. A pass model chooses the receiver and whether the pass arrives, and it is **calibrated to the AIPW effects**. The attackers and the ball therefore respond to where the defenders stand.
-3. **Reward.** The reward is the probability of a dangerous or line-breaking pass within 3 s, predicted by a gradient-boosted model with history features (AUC 0.70). I also tested EPV and shots as rewards, but defenders added little to predicting either.
-4. **Agents.** MAPPO controls the five outfield defenders nearest the ball, with a shared transformer actor and a critic that sees all 22 players. A realism anchor penalises moves unlike real defending.
-5. **Honest evaluation.** Five folds over the 20 matches mean every match is scored by models that never saw it (63,457 episodes). Naively, real danger follows departures from the agents' advice, but a placebo rule ("always step up") passes that test too (t = 13). So the advice must beat placebo directions in a joint regression and 200 shuffled or random-direction fake policies.
+1. **Attackers that react.** Behaviour models learned from real play (causal transformers) move the attackers from the last 4 s of play, so the agents can't assume the opposition stands still.
+2. **Passing that follows real cause and effect.** A pass model picks the receiver and whether the pass arrives. It is tuned to a causal estimate (AIPW) showing that covering a lane cuts the chance it is used by 10% and completed by 19%, so the agents can't overvalue covering lanes.
+3. **A clear goal.** The agents minimise the chance of a dangerous pass in the next 3 s (gradient boosting, AUC 0.70). I also tried EPV and shots, but defenders' positions added little to predicting either.
+4. **Defenders that learn together but stay realistic** (MAPPO). They share one policy, are judged on the whole picture of all 22 players, and are penalised for moves no real defender would make.
+5. **Checked against real matches.** Every match is scored by models that never saw it (five folds). If the advice is right, real defences that ignored it should concede more dangerous passes soon after. But a dumb rule like "always step up" passes that test too, because big departures from any rule happen in chaotic moments. So the advice must beat such placebo rules head-to-head (joint regression) and 200 fake policies (permutation test).
 
-| Held-out evidence (20 matches, 5 folds) | Result |
+| Tested on matches the models never saw | Result |
 |---|---|
-| Simulated danger, real defender moves | 9.61 pts per 0.5 s step |
-| … imitation of an average A-League defender | 9.18 |
-| … **MAPPO agents** | **7.96 (−17%)** |
-| Real dangerous passes after defenders departed from the agents' advice, controlling for placebos | t = 2.32, permutation p ≈ 0.03 |
-| Real shots, same test | t = 2.39, p = 0.01 |
-| Max possession EPV / possession lost | not significant |
+| Chance of a dangerous pass in the next 3 s, real defenders (simulated) | 9.6% |
+| … a copy of the average A-League defender (imitation) | 9.2% |
+| … RL agents | **8.0% (−17%)** |
+| Real matches: more dangerous passes when defenders ignored the advice | yes (p ≈ 0.03) |
+| Real matches: more shots | yes (p = 0.01) |
+| Real matches: possession value, turnovers | no clear effect |
 
-**What the agents learned:** on average they "drop off". Relative to imitation, they move 0.5 m/s more towards their own goal, with a smaller sideways adjustment.
+**What the agents learned:** hold a deeper line, moving about half a metre per second more towards their own goal than a typical defender.
 
 ## Implications and limitations
 
