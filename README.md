@@ -16,9 +16,11 @@ Defenders are usually judged one frame at a time, but defending happens over tim
 
 ## Why
 
-No dataset says where a defender should have been. We only see what they did and what happened next. Defending also unfolds over seconds, the attack responds to every step, and defenders must cover for each other. Snapshot models score one frame and ignore the response, and imitation learning only copies the average defender. Multi-agent RL learns from the delayed outcome, plans over the sequence and trains the defenders together. It also exploits any flaw in its simulator, so mine uses reactive attackers, a pass model calibrated to causal estimates, and testing on matches the models never saw.
+No dataset says where a defender should have been. We only see what they did and what happened next. Defending also unfolds over seconds, the attack responds to every step, and defenders must cover for each other. Snapshot models score one frame and ignore the response, and imitation learning only copies the average defender. Multi-agent RL learns from the delayed outcome, plans over the sequence and trains the defenders together.
 
 ## How
+
+One weakness of RL is that agents learn whatever works in their simulator, even moves that would fail in a real match. The steps below are built to prevent that.
 
 1. **Causal anchor.** An AIPW estimate, cross-fitted by match, measures what covering a passing lane really does. In comparable situations, it cuts the chance an option is played by 10% and completed by 19%.
 2. **A reactive world.** Causal transformers trained on real play give behaviour models for defenders and attackers, each reading 4 s of history. A pass model chooses the receiver and whether the pass arrives, and it is **calibrated to the AIPW effects**. The attackers and the ball therefore respond to where the defenders stand.
