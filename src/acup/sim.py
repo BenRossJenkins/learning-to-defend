@@ -46,6 +46,7 @@ class MatchArrays:
     home_team: int
     home_ltr: dict            # period -> home attacks left-to-right
     length: float
+    passes: dict | None = None   # team -> (release frame indices, passer ids); None = SkillCorner events
 
     def sign(self, frame_idx: np.ndarray, team_id: np.ndarray) -> np.ndarray:
         """+1 when ``team_id`` attacks towards +x at that frame, else -1."""

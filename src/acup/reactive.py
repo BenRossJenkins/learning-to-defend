@@ -58,56 +58,74 @@ class ReactiveEpisodes:
                                   for k in ReactiveEpisodes.__dataclass_fields__))
 
 
-def build_reactive_episodes(m: MatchArrays, stride: int = 5) -> ReactiveEpisodes:
-    offsets = STEP * (np.arange(-1, CTX_STEPS + HORIZON + 1) - CTX_STEPS)      # relative to takeover frame
-    keep = {k: [] for k in ReactiveEpisodes.__dataclass_fields__}
-    run_id = np.cumsum(np.r_[0, np.diff(m.possession) != 0])
+OFFSETS = STEP * (np.arange(-1, CTX_STEPS + HORIZON + 1) - CTX_STEPS)   # frames relative to the takeover frame
+
+
+def pass_frames(m: MatchArrays) -> dict:
+    """team -> (release frame indices, passer ids), sorted. Uses ``m.passes`` if set, else SkillCorner events."""
+    if m.passes is not None:
+        return m.passes
     poss = load_events(m.match_id, "player_possession")
     passes = poss[poss["end_type"] == "pass"]
-    pass_frames = {team: (g["frame_end"].to_numpy() - m.frame0, g["player_id"].to_numpy())
-                   for team, g in passes.sort_values("frame_end").groupby("team_id")}
-    for f in range(-offsets[0], len(m.ball) - offsets[-1], stride):
-        team = int(m.possession[f])
-        frames = f + offsets
-        if team == 0 or not m.ball_detected[f] or (m.possession[frames[1]:frames[-1] + 1] != team).any():
-            continue
-        if m.period[frames[0]] != m.period[frames[-1]]:
-            continue
-        teams = split_teams(m, f, team)
-        if teams is None:
-            continue
-        att, dfn = teams
-        if np.isnan(m.xy[frames][:, np.r_[att, dfn]]).any() or np.isnan(m.ball[frames]).any():
-            continue
-        s = m.sign(np.array([f]), np.array([team]))[0]
-        A, D, ball = m.xy[frames][:, att] * s, m.xy[frames][:, dfn] * s, m.ball[frames] * s
-        gk_d, gk_a = m.is_gk[dfn], m.is_gk[att]
+    return {team: (g["frame_end"].to_numpy() - m.frame0, g["player_id"].to_numpy())
+            for team, g in passes.sort_values("frame_end").groupby("team_id")}
 
-        dist = np.linalg.norm(D[START] - ball[START], axis=1)
-        dist[gk_d | ~m.detected[f, dfn]] = np.inf
-        ctrl_def = np.argsort(dist)[:AGENTS]
-        release, carrier = pass_frames.get(team, (np.array([]), np.array([])))
-        k = np.flatnonzero((release > f) & (release <= f + STEP * HORIZON))
-        pass_idx, carrier_slot = -1, -1
-        if len(k):
-            slot = np.flatnonzero(m.player_ids[att] == carrier[k[0]])
-            if len(slot) == 1:
-                pass_idx = START + int(np.ceil((release[k[0]] - f) / STEP))
-                carrier_slot = int(slot[0])
-        pinned = (np.linalg.norm(A[START:] - ball[START:, None], axis=2) < PIN_RADIUS).any(axis=0)
-        if carrier_slot >= 0:
-            pinned[carrier_slot] = True
-        dist_a = np.linalg.norm(A[START] - ball[START], axis=1)
-        dist_a[gk_a | pinned] = np.inf
-        ctrl_att = np.argsort(dist_a)[:AGENTS]
-        if np.isinf(dist[ctrl_def]).any() or np.isinf(dist_a[ctrl_att]).any():
-            continue
-        for key, value in (("att", A), ("dfn", D), ("ball", ball), ("gk", gk_d), ("gk_a", gk_a),
-                           ("ctrl_def", ctrl_def), ("ctrl_att", ctrl_att), ("phase_key", f"{team}_{run_id[f]}"),
-                           ("start_f", f), ("pass_idx", pass_idx), ("carrier", carrier_slot)):
-            keep[key].append(value)
+
+def episode_at(m: MatchArrays, f: int, passes: dict, run_id: np.ndarray | None = None) -> dict | None:
+    """One episode with its takeover at frame index ``f``, or None if the moment is unusable."""
+    team = int(m.possession[f])
+    frames = f + OFFSETS
+    if frames[0] < 0 or frames[-1] >= len(m.ball):
+        return None
+    if team == 0 or not m.ball_detected[f] or (m.possession[frames[1]:frames[-1] + 1] != team).any():
+        return None
+    if m.period[frames[0]] != m.period[frames[-1]]:
+        return None
+    teams = split_teams(m, f, team)
+    if teams is None:
+        return None
+    att, dfn = teams
+    if np.isnan(m.xy[frames][:, np.r_[att, dfn]]).any() or np.isnan(m.ball[frames]).any():
+        return None
+    s = m.sign(np.array([f]), np.array([team]))[0]
+    A, D, ball = m.xy[frames][:, att] * s, m.xy[frames][:, dfn] * s, m.ball[frames] * s
+    gk_d, gk_a = m.is_gk[dfn], m.is_gk[att]
+
+    dist = np.linalg.norm(D[START] - ball[START], axis=1)
+    dist[gk_d | ~m.detected[f, dfn]] = np.inf
+    ctrl_def = np.argsort(dist)[:AGENTS]
+    release, carrier = passes.get(team, (np.array([]), np.array([])))
+    k = np.flatnonzero((release > f) & (release <= f + STEP * HORIZON))
+    pass_idx, carrier_slot = -1, -1
+    if len(k):
+        slot = np.flatnonzero(m.player_ids[att] == carrier[k[0]])
+        if len(slot) == 1:
+            pass_idx = START + int(np.ceil((release[k[0]] - f) / STEP))
+            carrier_slot = int(slot[0])
+    pinned = (np.linalg.norm(A[START:] - ball[START:, None], axis=2) < PIN_RADIUS).any(axis=0)
+    if carrier_slot >= 0:
+        pinned[carrier_slot] = True
+    dist_a = np.linalg.norm(A[START] - ball[START], axis=1)
+    dist_a[gk_a | pinned] = np.inf
+    ctrl_att = np.argsort(dist_a)[:AGENTS]
+    if np.isinf(dist[ctrl_def]).any() or np.isinf(dist_a[ctrl_att]).any():
+        return None
+    run = run_id[f] if run_id is not None else 0
+    return {"att": A, "dfn": D, "ball": ball, "gk": gk_d, "gk_a": gk_a, "ctrl_def": ctrl_def, "ctrl_att": ctrl_att,
+            "phase_key": f"{team}_{run}", "start_f": f, "pass_idx": pass_idx, "carrier": carrier_slot}
+
+
+def stack_episodes(rows: list[dict]) -> ReactiveEpisodes:
     scalars = ("phase_key", "start_f", "pass_idx", "carrier")
-    return ReactiveEpisodes(**{k: np.array(v) if k in scalars else np.stack(v) for k, v in keep.items()})
+    return ReactiveEpisodes(**{k: np.array([r[k] for r in rows]) if k in scalars else np.stack([r[k] for r in rows])
+                               for k in ReactiveEpisodes.__dataclass_fields__})
+
+
+def build_reactive_episodes(m: MatchArrays, stride: int = 5) -> ReactiveEpisodes:
+    run_id = np.cumsum(np.r_[0, np.diff(m.possession) != 0])
+    passes = pass_frames(m)
+    rows = [episode_at(m, f, passes, run_id) for f in range(-OFFSETS[0], len(m.ball) - OFFSETS[-1], stride)]
+    return stack_episodes([r for r in rows if r is not None])
 
 
 def limit(prev_v: np.ndarray, desired: np.ndarray) -> np.ndarray:
