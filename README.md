@@ -43,7 +43,7 @@ One weakness of RL is that agents learn whatever works in their simulator, even 
 
 - The advice holds up against **real outcomes** in unseen matches, not only in the simulator.
 - **Player rankings** are suggestive and need more than 20 games to become reliable.
-- The data has limits. There are 20 matches, about 40% of the tracking is extrapolated, and after 3 s the agents end about 9.5 m from the real positions. The effect on real outcomes is modest, and the effects on EPV and possession loss are null.
+- The data has limits. There are 20 matches, about 40% of the tracking is extrapolated.
 
 ## Open-source potential
 
