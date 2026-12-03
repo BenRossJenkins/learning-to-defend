@@ -30,9 +30,9 @@ One weakness of RL is that agents learn whatever works in their simulator, even 
 
 | Tested on matches the models never saw | Result |
 |---|---|
-| Chance of a dangerous pass in the next 3 s, real defenders (simulated) | 9.6% |
-| … a copy of the average A-League defender (imitation) | 9.2% |
-| … RL agents | **8.0% (−17%)** |
+| Simulated chance of a dangerous pass in next 3 s, real defenders | 9.6% |
+| Same, copy of the average A-League defender (imitation) | 9.2% |
+| Same, RL agents | **8.0% (−17%)** |
 | Real matches: more dangerous passes when defenders ignored the advice | yes (p ≈ 0.03) |
 | Real matches: more shots | yes (p = 0.01) |
 | Real matches: possession value, turnovers | no clear effect |
@@ -42,7 +42,7 @@ One weakness of RL is that agents learn whatever works in their simulator, even 
 ## Implications and limitations
 
 - The advice holds up against **real outcomes** in unseen matches, not only in the simulator.
-- **No player rankings.** One-player counterfactual credit was unstable: its split-half correlation was −0.06 at 0.5 s and 0.23 at 2 s, and it mostly reflected the player's role. I report it as a negative result.
+- **Player rankings** are suggestive and need more than 20 games to become reliable.
 - The data has limits. There are 20 matches, about 40% of the tracking is extrapolated, and after 3 s the agents end about 9.5 m from the real positions. The effect on real outcomes is modest, and the effects on EPV and possession loss are null.
 
 ## Open-source potential

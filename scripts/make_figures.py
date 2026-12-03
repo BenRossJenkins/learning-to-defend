@@ -22,13 +22,30 @@ PLAY = Path("figures/marl_play.html")
 GIF = Path("figures/learning_to_defend.gif")
 FPS, SPEED, T0, T1 = 15, 0.75, -3.5, 3.0          # 15 fps at 0.75x real time
 WIDTH = 1400                                      # GIF width in px
-# Capture layout: wider page, the four side cards (danger, pass, what one agent sees,
-# RL agent vs real defender) in a 2 x 2 grid beside the pitch, no CSS transitions.
+# Capture layout: wider page, the pitch enlarged, the four side cards (danger, pass, what one
+# agent sees, RL agent vs real defender) in a 2 x 2 grid beside it, no CSS transitions.
 CAPTURE_CSS = """.wrap { max-width: none !important; }
-@media (min-width: 1100px) { .stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important; } }
+@media (min-width: 1100px) { .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; align-items: center; } }
+.plate { position: static !important; }
 .out { display: grid !important; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
 .out .card { margin: 0 !important; }
 *, *::before, *::after { transition: none !important; animation: none !important; }"""
+# The method callouts are explained in the README, so the GIF drops them, moves the key from a
+# column left of the pitch to three columns under it, and crops the pitch's viewBox to match.
+REFRAME = """(() => {
+  const svg = document.getElementById('plate');
+  svg.querySelectorAll('path[marker-end]').forEach(e => e.style.display = 'none');
+  svg.querySelectorAll('rect[rx="14"]').forEach(r => r.parentNode.style.display = 'none');
+  const key = [...svg.children].find(g => [...g.querySelectorAll('text')].some(t => t.textContent === 'Key'));
+  for (const e of key.children) {
+    const b = e.getBBox(); if (b.x > 300) continue;
+    if (e.textContent === 'Key') { e.style.display = 'none'; continue; }
+    const cy = b.y + b.height / 2, scaleBar = cy > 530, i = scaleBar ? 7 : Math.round((cy - 317) / 30);
+    const dx = 350 + (i % 3) * 305 - 24, dy = 1192 + Math.floor(i / 3) * 34 - (scaleBar ? 548 : 317 + i * 30);
+    e.setAttribute('transform', `translate(${dx},${dy})`);
+  }
+  svg.setAttribute('viewBox', '338 240 932 1040');
+})()"""
 HIDE_CONTROLS = """(() => {
   for (const id of ['play', 'restart', 'speed']) document.getElementById(id).style.visibility = 'hidden';
   document.querySelectorAll('.seg, [role=group]').forEach(e => e.style.visibility = 'hidden');
@@ -57,6 +74,7 @@ def build_gif() -> None:
         page.goto(PLAY.resolve().as_uri())
         page.wait_for_timeout(500)
         page.add_style_tag(content=CAPTURE_CSS)
+        page.evaluate(REFRAME)
         page.evaluate(HIDE_CONTROLS)
         clip = page.evaluate(CLIP)
         for i in range(n + 1):
