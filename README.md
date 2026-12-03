@@ -89,7 +89,7 @@ uv run python scripts/export_figure_data.py
 uv run python scripts/make_figures.py            # optional --gif: needs playwright, ffmpeg
 ```
 
-Folds are independent and can run in parallel (about an hour on an Apple-silicon laptop). Results go to `outputs/` (untracked).
+Folds are independent and can run in parallel. The full pipeline takes about 2 hours 15 minutes on an Apple-silicon laptop. Results go to `outputs/` (untracked).
 
 **Layout**
 - `src/acup/`: the package, including `api.py`, `kloppy_io.py` and `weights/`.
