@@ -1,0 +1,379 @@
+<meta charset="utf-8">
+<title>Learning to Defend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an annotated match-analysis plate that plays
+   IDEA a printed tactics diagram come alive: callouts stay put, their arrows follow the players
+   PICTURE the real held-out moment animating on the pitch, beside a live read-out of the model's outputs
+   COLOUR light pitch green, Brisbane orange, Perth white, one magenta for the RL agents, grey callouts
+   TYPE Open Sans 800 titles + Open Sans text
+   LAYOUT title and finding on top; plate left two-thirds, live outputs right; stacked on phones */
+:root{color-scheme:light;--bg:#fff;--ink:#1f2326;--muted:#5f666b;--line:#d9dcde;--pitch:#a9d6ad;--pitch2:#9fcfa4;--att:#f0842a;--rl:#c2185b;--panel:#f5f6f6;--box:#7b8083}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+.lede{font-size:18px;color:#33393d;max-width:82ch;margin:0 0 10px}
+.meta{color:var(--muted);font-size:14px;max-width:82ch;margin:0}
+.stage{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.stage{grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr)}.plate{position:sticky;top:96px;align-self:start}}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#fff;padding-block:10px 4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#eye{max-width:300px;margin:0 auto}
+.plate{overflow-x:auto}
+.plate svg{display:block;width:100%;min-width:720px;height:auto}
+.plate text{font-family:"Open Sans",system-ui,sans-serif}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+button,select{font:700 15px "Open Sans",sans-serif;border:3px solid var(--box);background:#fff;color:#3b4145;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{background:#f1f2f3}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--rl);outline-offset:2px}
+.seg{display:inline-flex;border:3px solid var(--box);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:6px 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:#3b4145;color:#fff}
+.scrub{display:flex;align-items:center;gap:12px;flex:1 1 280px}
+.scrub input{flex:1;accent-color:var(--rl);height:28px}
+.clock{font:800 22px "Open Sans",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5.2em}
+.phase{font-weight:700;color:var(--rl);font-size:15px;margin:0 0 10px;min-height:1.5em}
+.out{display:grid;gap:16px;align-content:start}
+.card{border:3px solid var(--box);border-radius:14px;padding:14px 16px;background:#fff}
+.card h3{font-size:16px;font-weight:800;color:#3b4145;margin:0 0 8px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big div{border-radius:10px;padding:8px 10px;background:var(--panel)}
+.big b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big span{font-size:13px;color:var(--muted)}
+.real b{color:#1f2326}.rl b{color:var(--rl)}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.mrow .bar{height:12px;border-radius:3px;background:#5f666b;width:0}
+.mrow .bar.rl{background:var(--rl)}
+.mrow .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.passrow{margin:6px 0}
+.passrow .n{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.passrow .b{height:8px;border-radius:2px;margin-top:3px;background:#5f666b;width:0;transition:width .4s}
+.passrow .b.rl{background:var(--rl)}
+.waiting{opacity:.35}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.figsvg{width:100%;height:auto;display:block}
+@media(prefers-reduced-motion:reduce){.passrow .b{transition:none}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Learning to defend from A-League tracking</h1>
+  <p class="lede">Five defenders become reinforcement-learning agents inside a simulator built from SkillCorner tracking, where attackers and the ball react to them. Across 20 held-out matches, moments where real defenders departed from the agents' advice were followed by more real shots (p&nbsp;=&nbsp;0.01) and dangerous passes (p&nbsp;≈&nbsp;0.03), beyond placebo and random-advice controls.</p>
+  <p class="meta" id="meta"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sticky">
+  <div class="controls" aria-label="Playback controls">
+    <button id="play" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+    <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <div class="seg" role="group" aria-label="What to show">
+      <button type="button" data-view="overlay" aria-pressed="true">Both</button>
+      <button type="button" data-view="real" aria-pressed="false">Real defenders</button>
+      <button type="button" data-view="rl" aria-pressed="false">RL agents</button>
+    </div>
+    <div class="scrub"><span class="clock" id="clock">−3.5 s</span><input id="scrub" type="range" min="-3.5" max="3" step="0.01" value="-3.5" aria-label="Time in the play"></div>
+  </div>
+  <p class="phase" id="phase"></p>
+  </div>
+  <div class="stage">
+    <div class="plate"><svg id="plate" viewBox="0 0 1290 1265" role="img" aria-label="Animated pitch: real build-up, then RL agents and real defenders over 3 seconds"></svg></div>
+    <div class="out">
+      <div class="card">
+        <h3>Danger now: P(dangerous pass within 3 s)</h3>
+        <div class="big"><div class="real"><span>Real defender moves</span><b id="dReal">–</b></div><div class="rl"><span>RL agents</span><b id="dRl">–</b></div></div>
+        <svg class="figsvg" id="curve" viewBox="0 0 360 150" aria-label="Danger over the 3 seconds"></svg>
+        <p class="note" id="sumNote">Scored every 0.5 s once the agents take over at 0 s.</p>
+      </div>
+      <div class="card">
+        <h3>The pass</h3>
+        <div id="pass"></div>
+        <p class="note" id="passNote"></p>
+      </div>
+      <div class="card">
+        <h3>What one agent sees</h3>
+        <svg class="figsvg" id="eye" viewBox="0 0 320 320" aria-label="Egocentric view of one agent"></svg>
+        <p class="note" id="eyeNote"></p>
+      </div>
+      <div class="card">
+        <h3>RL agent vs real defender, distance apart</h3>
+        <div id="gap"></div>
+        <p class="note">The realism anchor keeps agents near how real defenders move.</p>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px" id="foot"></p>
+</div></section>
+
+<script>
+{
+const D = __MOMENT__;
+const NS = "http://www.w3.org/2000/svg";
+const L = D.length, W = D.width, S = 14.5, XMIN = -8, YMIN = -27, PX = 350, PY = 270;
+const START = D.start_index, END = START + 6, REL = D.pass_index - 1, T0 = -3.5, T1 = 3;
+const tRel = (REL - START) * 0.5;
+const P = ([x, y]) => [PX + (x - XMIN) * S, PY + (W / 2 - y) * S];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const surname = n => n.split(" ").slice(-1)[0];
+const real = D.real, rl = D.rl;
+const ctrlD = D.ctrl_def, ctrlA = new Set(D.ctrl_att);
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+const svg = document.getElementById("plate");
+
+// ---- interpolation on the 0.5 s grid (Catmull-Rom, index 1..14)
+const fi = t => START + t / 0.5;
+function at(series, t) {
+  const f = Math.min(Math.max(fi(t), 1), series.length - 1), i = Math.floor(f), u = f - i;
+  const g = k => series[Math.min(Math.max(k, 1), series.length - 1)];
+  if (u === 0) return g(i);
+  const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+  return p1.map((_, d) => 0.5 * ((2 * p1[d]) + (-p0[d] + p2[d]) * u + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u * u + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * u * u * u));
+}
+const col = (arm, team, k) => arm[team].map(f => f[k]);
+const ballAt = (arm, t) => { const f = Math.min(Math.max(fi(t), 1), 14), i = Math.floor(f), u = f - i, a = arm.ball[i], b = arm.ball[Math.min(i + 1, 14)]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+const pts = arr => arr.map(p => P(p).map(v => v.toFixed(1)).join(",")).join(" ");
+const sample = (series, t0, t1) => { const out = []; for (let t = t0; t <= t1 + 1e-9; t += 0.1) out.push(at(series, t)); return out; };
+
+// ---- static layer: defs, pitch, legend, scale, callout boxes
+const defs = el("defs", {});
+defs.innerHTML = `<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#6d7275"/></marker>
+<clipPath id="pc"><rect x="${PX}" y="250" width="905" height="${(W / 2 - YMIN) * S + 20}"/></clipPath>`;
+const pg = el("g", {"clip-path": "url(#pc)"});
+{
+  let s = "";
+  const [x0, y0] = P([XMIN - 2, W / 2 + 3]), [x1, y1] = P([L / 2 + 3, YMIN - 2]);
+  s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="var(--pitch)"/>`;
+  for (let k = 0; k < 14; k++) if (k % 2) { const a = P([-L / 2 + k * L / 14, W / 2]), b = P([-L / 2 + (k + 1) * L / 14, -W / 2]); s += `<rect x="${a[0]}" y="${a[1]}" width="${b[0] - a[0]}" height="${b[1] - a[1]}" fill="var(--pitch2)"/>`; }
+  const st = `fill="none" stroke="#fff" stroke-width="2.4"`;
+  const pl = ps => `<polyline points="${pts(ps)}" ${st}/>`;
+  s += pl([[-L / 2, W / 2], [L / 2, W / 2], [L / 2, -W / 2], [-L / 2, -W / 2], [-L / 2, W / 2]]) + pl([[0, W / 2], [0, -W / 2]]);
+  const c = P([0, 0]); s += `<circle cx="${c[0]}" cy="${c[1]}" r="${9.15 * S}" ${st}/>`;
+  s += pl([[L / 2, 20.16], [L / 2 - 16.5, 20.16], [L / 2 - 16.5, -20.16], [L / 2, -20.16]]) + pl([[L / 2, 9.16], [L / 2 - 5.5, 9.16], [L / 2 - 5.5, -9.16], [L / 2, -9.16]]);
+  const g1 = P([L / 2, 3.66]), g2 = P([L / 2 + 1.6, -3.66]); s += `<rect x="${g1[0]}" y="${g1[1]}" width="${g2[0] - g1[0]}" height="${g2[1] - g1[1]}" ${st}/>`;
+  pg.innerHTML = s;
+}
+const static2 = el("g", {});
+{
+  let s = `<text x="1250" y="262" text-anchor="end" font-size="16" font-weight="700" fill="#33393d">${esc(D.attacking_team)} attack →</text>`;
+  s += `<text x="24" y="290" font-size="22" fill="#1f2326">Key</text>`;
+  const items = [["c", "#f0842a", `${D.attacking_team} (attacking)`], ["c", "#ffffff", `${D.defending_team} (defending)`], ["ring", "#c9651a", "Reactive attacker (model-driven)"],
+    ["solid", "#1f2326", "Real defender path"], ["dash", "var(--rl)", "RL agent path"], ["dots", "#5b6266", "History the agents read"], ["ball", "#1f2326", "Ball"]];
+  items.forEach(([k, c, t], i) => {
+    const y = 322 + i * 30;
+    if (k === "c") s += `<circle cx="38" cy="${y - 5}" r="8" fill="${c}" stroke="#555" stroke-width="1.5"/>`;
+    if (k === "ring") s += `<circle cx="38" cy="${y - 5}" r="10" fill="none" stroke="${c}" stroke-width="2.2" stroke-dasharray="3 3"/>`;
+    if (k === "solid") s += `<line x1="26" y1="${y - 5}" x2="52" y2="${y - 5}" stroke="${c}" stroke-width="3"/>`;
+    if (k === "dash") s += `<line x1="26" y1="${y - 5}" x2="52" y2="${y - 5}" stroke="${c}" stroke-width="3" stroke-dasharray="7 4"/>`;
+    if (k === "dots") s += `<line x1="26" y1="${y - 5}" x2="52" y2="${y - 5}" stroke="${c}" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+    if (k === "ball") s += `<circle cx="38" cy="${y - 5}" r="6" fill="#fff" stroke="${c}" stroke-width="2"/>`;
+    s += `<text x="64" y="${y}" font-size="16" fill="#33393d">${esc(t)}</text>`;
+  });
+  s += `<line x1="26" y1="548" x2="${26 + 10 * S}" y2="548" stroke="#1f2326" stroke-width="3"/><line x1="26" y1="540" x2="26" y2="556" stroke="#1f2326" stroke-width="3"/><line x1="${26 + 10 * S}" y1="540" x2="${26 + 10 * S}" y2="556" stroke="#1f2326" stroke-width="3"/><text x="${38 + 10 * S}" y="553" font-size="15" font-style="italic" font-weight="700">10 m</text>`;
+  static2.innerHTML = s;
+}
+const callouts = [
+  {x: 860, y: 24, w: 390, lines: ["Five RL defenders (MAPPO): the", "outfield players nearest the ball", "pick a velocity every 0.5 s for 3 s."]},
+  {x: 390, y: 24, w: 450, lines: ["Reactive ball: at the real pass moment", "a pass model picks the receiver from", "simulated positions (causally calibrated)."]},
+  {x: 20, y: 600, w: 300, lines: ["History, not snapshots:", "each agent reads the", "real 3.5 s build-up", "before it acts."]},
+  {x: 20, y: 790, w: 300, lines: ["Reactive attackers: a", "behaviour transformer", "moves 5 off-ball", "attackers in response."]},
+  {x: 20, y: 980, w: 300, lines: ["Realism anchor: agents", "are penalised for", "straying from how real", "defenders move."]},
+  {x: 360, y: 1175, w: 400, lines: ["Critic: sees all 22 players and the", "ball, used only to train the agents."]},
+];
+const boxes = el("g", {});
+boxes.innerHTML = callouts.map(c => { const h = 22 + c.lines.length * 27;
+  return `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${h}" rx="14" fill="#fff" stroke="#7b8083" stroke-width="4"/>` +
+    c.lines.map((t, i) => `<text x="${c.x + c.w / 2}" y="${c.y + 34 + i * 27}" text-anchor="middle" font-size="19.5" font-weight="700" fill="#5f666b">${esc(t)}</text>`).join(""); }).join("");
+
+// ---- dynamic layer: trails, paths, players, ball, arrows
+const dyn = el("g", {"clip-path": "url(#pc)"});
+const hist = [], realPath = {}, rlPath = {}, attPath = {};
+for (let k = 0; k < 11; k++) {
+  hist.push(el("polyline", {fill: "none", stroke: "#c9651a", "stroke-width": 2, opacity: .5, "stroke-dasharray": "1 4", "stroke-linecap": "round"}, dyn));
+  hist.push(el("polyline", {fill: "none", stroke: "#5b6266", "stroke-width": 2, opacity: .5, "stroke-dasharray": "1 4", "stroke-linecap": "round"}, dyn));
+}
+for (const k of ctrlA) attPath[k] = el("polyline", {fill: "none", stroke: "#c9651a", "stroke-width": 2.2, "stroke-dasharray": "5 4"}, dyn);
+for (const k of ctrlD) {
+  realPath[k] = el("polyline", {fill: "none", stroke: "#1f2326", "stroke-width": 2.8}, dyn);
+  rlPath[k] = el("polyline", {fill: "none", stroke: "var(--rl)", "stroke-width": 3, "stroke-dasharray": "8 5"}, dyn);
+}
+const passLine = el("line", {stroke: "#1f2326", "stroke-width": 2.4, "stroke-dasharray": "7 5", opacity: 0}, dyn);
+const dot = (fill, stroke, label, ring) => {
+  const g = el("g", {}, dyn);
+  if (ring) el("circle", {r: 18, fill: "none", stroke: ring, "stroke-width": 2.2, "stroke-dasharray": "3 3"}, g);
+  el("circle", {r: 13, fill, stroke, "stroke-width": 2}, g);
+  const tx = el("text", {y: 4.5, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: fill === "#ffffff" ? "#1f2326" : "#fff"}, g);
+  tx.textContent = label;
+  return g;
+};
+const attDots = D.attackers.map((a, k) => dot("#f0842a", "#7a3a0b", a.number, ctrlA.has(k) ? "#c9651a" : null));
+const dfnDots = D.defenders.map((a, k) => dot("#ffffff", ctrlD.includes(k) ? "#1f2326" : "#7d8387", a.number));
+const ghosts = {}, ghostNames = {};
+for (const k of ctrlD) {
+  ghosts[k] = el("circle", {r: 13, fill: "var(--rl)", "fill-opacity": .22, stroke: "var(--rl)", "stroke-width": 2.8}, dyn);
+  ghostNames[k] = el("text", {"text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "var(--rl)", style: "paint-order:stroke;stroke:#fff;stroke-width:4.5px"}, dyn);
+  ghostNames[k].textContent = surname(D.defenders[k].name);
+}
+const ball = el("circle", {r: 7, fill: "#fff", stroke: "#1f2326", "stroke-width": 2.4}, dyn);
+const recvRing = el("circle", {r: 22, fill: "none", stroke: "#1f2326", "stroke-width": 3, opacity: 0}, dyn);
+const arrows = callouts.map(() => el("path", {fill: "none", stroke: "#7b8083", "stroke-width": 4, "marker-end": "url(#ah)"}));
+
+const movedMost = ctrlD.reduce((b, c) => {
+  const d = a => Math.hypot(real.dfn[START][a][0] - real.dfn[END][a][0], real.dfn[START][a][1] - real.dfn[END][a][1]);
+  return d(c) > d(b) ? c : b; }, ctrlD[0]);
+const reactK = [...ctrlA].sort((a, b) => real.att[START][a][0] - real.att[START][b][0])[0];
+
+// ---- side panel builders
+const passBox = document.getElementById("pass");
+const topRecv = real.pass_probs.map((p, i) => [p, i]).filter(([, i]) => i !== D.carrier).sort((a, b) => b[0] - a[0]).slice(0, 4);
+passBox.innerHTML = topRecv.map(([p, i]) => `<div class="passrow" data-i="${i}"><div class="n"><span>${esc(surname(D.attackers[i].name))}${i === real.receiver ? " ✓" : ""}</span><span><span style="color:#5f666b">${(p * 100).toFixed(1)}%</span> · <span style="color:var(--rl)">${(rl.pass_probs[i] * 100).toFixed(1)}%</span></span></div><div class="b" data-w="${p}"></div><div class="b rl" data-w="${rl.pass_probs[i]}"></div></div>`).join("");
+const gapBox = document.getElementById("gap");
+gapBox.innerHTML = ctrlD.map(k => `<div class="mrow"><span>${esc(surname(D.defenders[k].name))}</span><div><div class="bar rl" data-k="${k}"></div></div><span class="v" data-k="${k}">0.0 m</span></div>`).join("");
+const who = surname(D.defenders[movedMost].name);
+document.getElementById("eyeNote").textContent = `${who}${who.endsWith("s") ? "'" : "'s"} view: 3 nearest opponents, 2 nearest teammates, the ball and his own last 3 s (white dots).`;
+
+// danger curve
+const curve = document.getElementById("curve");
+const cx0 = 40, cy0 = 14, cw = 300, ch = 104, ymax = 30;
+const CX = t => cx0 + (t / 3) * cw, CY = v => cy0 + ch - (v / ymax) * ch;
+{
+  let s = "";
+  for (const v of [0, 10, 20, 30]) s += `<line x1="${cx0}" y1="${CY(v)}" x2="${cx0 + cw}" y2="${CY(v)}" stroke="#e3e5e6"/><text x="${cx0 - 6}" y="${CY(v) + 4}" text-anchor="end" font-size="11" fill="#5f666b">${v}%</text>`;
+  for (let i = 0; i <= 6; i++) s += `<text x="${CX(i * 0.5)}" y="${cy0 + ch + 16}" text-anchor="middle" font-size="11" fill="#5f666b">${i ? "+" + (i * 0.5).toFixed(1) : "0"}s</text>`;
+  s += `<polyline id="cReal" fill="none" stroke="#1f2326" stroke-width="2.6"/><polyline id="cRl" fill="none" stroke="var(--rl)" stroke-width="2.8" stroke-dasharray="6 4"/><line id="cCur" y1="${cy0}" y2="${cy0 + ch}" stroke="#9aa0a4" stroke-width="1.5"/>`;
+  curve.innerHTML = s;
+}
+const dangerAt = (arr, t) => { if (t < 0.5) return null; const f = Math.min((t - 0.5) / 0.5, 5), i = Math.floor(f), u = f - i; return arr[i] + (arr[Math.min(i + 1, 5)] - arr[i]) * u; };
+const curvePts = (arr, t) => { const o = []; for (let s = 0.5; s <= Math.min(t, 3) + 1e-9; s += 0.05) o.push(`${CX(s).toFixed(1)},${CY(dangerAt(arr, s)).toFixed(1)}`); return o.join(" "); };
+
+// egocentric view
+const eye = document.getElementById("eye");
+function drawEye(t, arm) {
+  const me = at(col(arm, "dfn", movedMost), t), zs = 9, c = 160, R = 150;
+  const Z = p => [c + (p[0] - me[0]) * zs, c - (p[1] - me[1]) * zs];
+  const A = arm.att[0].map((_, k) => at(col(arm, "att", k), t)), Dd = arm.dfn[0].map((_, k) => at(col(arm, "dfn", k), t)), b = ballAt(arm, t);
+  const d = p => Math.hypot(p[0] - me[0], p[1] - me[1]);
+  const opp = A.map((p, i) => [d(p), i]).sort((a, b2) => a[0] - b2[0]).slice(0, 3);
+  const mates = Dd.map((p, i) => [d(p), i]).filter(([, i]) => i !== movedMost).sort((a, b2) => a[0] - b2[0]).slice(0, 2);
+  let s = `<defs><clipPath id="ec"><circle cx="${c}" cy="${c}" r="${R}"/></clipPath></defs><g clip-path="url(#ec)"><rect width="320" height="320" fill="var(--pitch)"/>`;
+  const ln = (p, colr, dash) => { const q = Z(p), m = Z(me); return `<line x1="${m[0]}" y1="${m[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${colr}" stroke-width="2" stroke-dasharray="${dash}"/>`; };
+  opp.forEach(([, i]) => s += ln(A[i], "#c9651a", "4 3"));
+  mates.forEach(([, i]) => s += ln(Dd[i], "#5b6266", "4 3"));
+  s += ln(b, "#1f2326", "2 3");
+  for (const lag of [1, 2, 3]) { const q = Z(at(col(arm, "dfn", movedMost), t - lag)); s += `<circle cx="${q[0]}" cy="${q[1]}" r="${7 - lag}" fill="#fff" fill-opacity=".7" stroke="#5b6266" stroke-width="1.2"/>`; }
+  A.forEach((p, i) => { const q = Z(p); s += `<circle cx="${q[0]}" cy="${q[1]}" r="11" fill="#f0842a" stroke="#7a3a0b" stroke-width="2"/><text x="${q[0]}" y="${q[1] + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(D.attackers[i].number)}</text>`; });
+  Dd.forEach((p, i) => { const q = Z(p); s += `<circle cx="${q[0]}" cy="${q[1]}" r="11" fill="#fff" stroke="${i === movedMost ? "var(--rl)" : "#7d8387"}" stroke-width="${i === movedMost ? 3.4 : 2}"/><text x="${q[0]}" y="${q[1] + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#1f2326">${esc(D.defenders[i].number)}</text>`; });
+  const qb = Z(b); s += `<circle cx="${qb[0]}" cy="${qb[1]}" r="5.5" fill="#fff" stroke="#1f2326" stroke-width="2"/></g><circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#1f2326" stroke-width="2.4"/>`;
+  eye.innerHTML = s;
+}
+
+// ---- frame
+let view = "overlay";
+const fmt = v => v == null ? "–" : v.toFixed(1) + "%";
+function frame(t) {
+  const scene = view === "rl" ? rl : real;
+  const showGhost = view === "overlay";
+  // history trails (always the recording before 0)
+  for (let k = 0; k < 11; k++) {
+    const tEnd = Math.min(t, 0);
+    hist[2 * k].setAttribute("points", pts(sample(col(real, "att", k), T0, tEnd)));
+    hist[2 * k + 1].setAttribute("points", pts(sample(col(real, "dfn", k), T0, tEnd)));
+  }
+  const future = t > 0;
+  for (const k of ctrlD) {
+    realPath[k].setAttribute("points", future && view !== "rl" ? pts(sample(col(real, "dfn", k), 0, t)) : "");
+    rlPath[k].setAttribute("points", future && view !== "real" ? pts(sample(col(rl, "dfn", k), 0, t)) : "");
+  }
+  for (const k of ctrlA) attPath[k].setAttribute("points", future ? pts(sample(col(scene, "att", k), 0, t)) : "");
+  const place = (g, p) => { const [x, y] = P(p); g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`); };
+  attDots.forEach((g, k) => place(g, at(col(scene, "att", k), t)));
+  dfnDots.forEach((g, k) => place(g, at(col(scene, "dfn", k), t)));
+  for (const k of ctrlD) {
+    const p = P(at(col(rl, "dfn", k), t));
+    const vis = showGhost && future;
+    ghosts[k].setAttribute("cx", p[0]); ghosts[k].setAttribute("cy", p[1]); ghosts[k].setAttribute("opacity", vis ? 1 : 0);
+    const named = vis || (view === "rl" && future);
+    const anchor = view === "rl" ? P(at(col(rl, "dfn", k), t)) : p;
+    ghostNames[k].setAttribute("x", anchor[0]); ghostNames[k].setAttribute("y", anchor[1] + 34); ghostNames[k].setAttribute("opacity", named ? 1 : 0);
+  }
+  const b = P(ballAt(scene, t)); ball.setAttribute("cx", b[0]); ball.setAttribute("cy", b[1]);
+  // pass
+  const released = t >= tRel;
+  const carrier = P(at(col(scene, "att", D.carrier), Math.min(t, tRel))), recv = P(at(col(scene, "att", scene.receiver), t));
+  passLine.setAttribute("x1", carrier[0]); passLine.setAttribute("y1", carrier[1]); passLine.setAttribute("x2", recv[0]); passLine.setAttribute("y2", recv[1]);
+  passLine.setAttribute("opacity", released && t < tRel + 1.2 ? 0.9 : 0);
+  recvRing.setAttribute("cx", recv[0]); recvRing.setAttribute("cy", recv[1]); recvRing.setAttribute("opacity", released ? 1 : 0);
+  // callout arrows follow their targets
+  const top = ctrlD.map(k => P(at(col(view === "real" ? real : rl, "dfn", k), Math.max(t, 0)))).sort((a, c) => a[1] - c[1])[0];
+  const hpt = P(at(col(real, "dfn", movedMost), Math.min(t, 0) - 1.5));
+  const rpt = P(at(col(scene, "att", reactK), t));
+  const d = [
+    `M1055,127 L1055,${top[1]} L${top[0] + 20},${top[1]}`,
+    `M615,127 L615,190 L${b[0]},190 L${b[0]},${b[1] - 14}`,
+    `M320,630 L${hpt[0]},630 L${hpt[0]},${hpt[1] - 10}`,
+    `M320,850 L${rpt[0]},850 L${rpt[0]},${rpt[1] + 22}`,
+    "",
+    "M560,1175 L560,1140",
+  ];
+  arrows.forEach((a, i) => a.setAttribute("d", d[i]));
+  // side panel
+  const clock = (t < 0 ? "−" : t > 0 ? "+" : "") + Math.abs(t).toFixed(1) + " s";
+  document.getElementById("clock").textContent = clock;
+  document.getElementById("phase").textContent = t < 0 ? "Real build-up from tracking: the history every agent reads" :
+    !released ? "Agents in control: RL defenders choose a velocity every 0.5 s; attackers react" :
+    t < tRel + 1 ? "Pass released: the pass model picks the receiver from the simulated positions" : "Danger is scored every 0.5 s until +3 s";
+  const dr = dangerAt(real.danger, t), dl = dangerAt(rl.danger, t);
+  document.getElementById("dReal").textContent = fmt(dr);
+  document.getElementById("dRl").textContent = fmt(dl);
+  curve.querySelector("#cReal").setAttribute("points", t >= 0.5 ? curvePts(real.danger, t) : "");
+  curve.querySelector("#cRl").setAttribute("points", t >= 0.5 ? curvePts(rl.danger, t) : "");
+  const cur = curve.querySelector("#cCur"); cur.setAttribute("x1", CX(Math.max(t, 0))); cur.setAttribute("x2", CX(Math.max(t, 0))); cur.setAttribute("opacity", t >= 0 ? 1 : 0);
+  const steps = Math.max(0, Math.min(6, Math.floor(t / 0.5 + 1e-9)));
+  const sr = real.danger.slice(0, steps).reduce((a, c) => a + c, 0), sl = rl.danger.slice(0, steps).reduce((a, c) => a + c, 0);
+  document.getElementById("sumNote").textContent = steps ? `Summed so far (${steps} of 6 steps): real ${sr.toFixed(1)}, RL ${sl.toFixed(1)} points.` : "Scored every 0.5 s once the agents take over at 0 s.";
+  passBox.classList.toggle("waiting", !released);
+  passBox.querySelectorAll(".b").forEach(e => e.style.width = released ? `${(e.dataset.w / 0.6) * 100}%` : "0");
+  document.getElementById("passNote").textContent = released ? `Released at +${tRel.toFixed(1)} s by ${surname(D.attackers[D.carrier].name)}. Grey: real defender moves; magenta: RL agents. Same receiver both times, so the danger gap comes from positioning.` :
+    `${surname(D.attackers[D.carrier].name)} releases the pass at +${tRel.toFixed(1)} s; probabilities appear then.`;
+  gapBox.querySelectorAll(".bar").forEach(e => { const k = +e.dataset.k, a = at(col(real, "dfn", k), Math.max(t, 0)), c = at(col(rl, "dfn", k), Math.max(t, 0)), g = Math.hypot(a[0] - c[0], a[1] - c[1]); e.style.width = `${Math.min(g / 3, 1) * 100}%`; gapBox.querySelector(`.v[data-k="${k}"]`).textContent = `${g.toFixed(1)} m`; });
+  drawEye(t, view === "rl" ? rl : real);
+  document.getElementById("scrub").value = t;
+}
+
+// ---- meta lines
+const sumR = real.danger.reduce((a, c) => a + c, 0), sumL = rl.danger.reduce((a, c) => a + c, 0);
+const maxShift = Math.max(...ctrlD.map(k => Math.hypot(real.dfn[END][k][0] - rl.dfn[END][k][0], real.dfn[END][k][1] - rl.dfn[END][k][1])));
+document.getElementById("meta").textContent = `Plate: ${D.match}, scored by fold ${D.fold} models that never saw this match. ${D.attackers[D.carrier].name} has the ball; the RL agents stay within ${maxShift.toFixed(1)} m of the real defenders and lower summed danger over 3 s from ${sumR.toFixed(1)} to ${sumL.toFixed(1)} points.`;
+document.getElementById("foot").textContent = "Before 0 s everything is the recorded match. From 0 s both versions run in the simulator with the same random draws: attackers near the ball and the pass are model-driven, and only the five defenders' moves differ (real vs RL). This is a 90th-percentile moment among 33 comparable ones in this match (median gain 0.3 points), chosen to show the mechanism. Data: SkillCorner A-League 2024/25 open data.";
+
+// ---- playback
+let t = T0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, speed = 1, last = null, hold = 0;
+if (!playing) t = T1;
+const btn = document.getElementById("play");
+const setPlaying = p => { playing = p; btn.textContent = p ? "Pause" : "Play"; last = null; };
+setPlaying(playing);
+function tick(now) {
+  if (playing) {
+    if (last != null) {
+      const dt = (now - last) / 1000;
+      if (t >= T1) { hold += dt; if (hold > 1.6) { t = T0; hold = 0; } }
+      else t = Math.min(T1, t + dt * speed);
+    }
+    last = now;
+    frame(t);
+  }
+  requestAnimationFrame(tick);
+}
+btn.addEventListener("click", () => setPlaying(!playing));
+document.getElementById("restart").addEventListener("click", () => { t = T0; hold = 0; frame(t); setPlaying(true); });
+document.getElementById("speed").addEventListener("change", e => { speed = +e.target.value; });
+document.getElementById("scrub").addEventListener("input", e => { setPlaying(false); t = +e.target.value; frame(t); });
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  view = b.dataset.view;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  frame(t);
+}));
+frame(t);
+requestAnimationFrame(tick);
+}
+</script>

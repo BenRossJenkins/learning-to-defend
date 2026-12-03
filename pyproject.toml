@@ -19,6 +19,7 @@ dev = [
     "jupyter>=1.1.1",
     "matplotlib>=3.11.2",
     "mplsoccer>=1.8.1",
+    "playwright>=1.65.3",
     "polars>=1.44.2",
     "scipy>=1.17.1",
 ]

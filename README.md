@@ -86,9 +86,10 @@ for k in 0 1 2 3 4; do
 done
 uv run python scripts/crossfit_reactive.py         # results table
 uv run python scripts/export_figure_data.py
+uv run python scripts/make_figures.py            # optional --gif: needs playwright, ffmpeg
 ```
 
-Folds are independent, so they can run in parallel. On an Apple-silicon laptop, all five finished in about an hour. Results go to `outputs/` (untracked).
+Folds are independent and can run in parallel (about an hour on an Apple-silicon laptop). Results go to `outputs/` (untracked).
 
 **Layout**
 - `src/acup/`: the package, including `api.py`, `kloppy_io.py` and `weights/`.
