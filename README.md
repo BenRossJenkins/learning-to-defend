@@ -4,7 +4,7 @@
 
 SkillCorner × PySport Analytics Cup 2.0 · USA · Football · Theme: *Defensive Positioning*
 
-**How it's used.** Pick any moment in a match. The learned agents take over the five defenders nearest the ball for 3 s, and the attack reacts to them. The answer to "what should they have done?" is where each defender should have moved, and how much that lowers the chance of a dangerous pass. Averaged over a match or a season, the corrections become a team-level coaching point: here, A-League defenders should drop off more. The same simulator can also score any alternative defensive rule head-to-head on identical moments.
+When the opposition has the ball, which defenders should step up and which should drop? This project answers that for any moment of a real match. RL agents trained on A-League tracking data take the defenders' place and replay the moment while the attackers react. In 20 matches the models never saw, they cut the chance of a dangerous pass by 17%, and real defences conceded more dangerous passes when they departed from the agents' advice. The lesson for A-League teams is to drop off more.
 
 ![Five RL defenders and the real defenders replay the same moment; danger and receiver probabilities update live](figures/learning_to_defend.gif)
 
@@ -12,12 +12,11 @@ SkillCorner × PySport Analytics Cup 2.0 · USA · Football · Theme: *Defensive
 
 ## What
 
-Defenders are usually judged one frame at a time, but defending happens over time: a defender reads a build-up, moves, and the attack reacts. This project treats defensive positioning as a **sequential, multi-agent decision**. Five defenders learn together, inside a simulator built from real tracking data, where they should move to make a dangerous pass less likely.
+Defenders are usually judged one frame at a time, but defending happens over time, so this project treats positioning as a **sequential, multi-agent decision**.
 
 ## Why
 
-- **Snapshots aren't enough.** Giving a model the last 3 s of play cuts the error in predicting a defender's next move by about two thirds (0.375 → 0.129 (m/s)²).
-- **Learned policies need checking.** An RL agent can learn to exploit its simulator, so I test it against what actually happened next in real matches.
+No dataset says where a defender should have been. We only see what they did and what happened next. Defending also unfolds over seconds, the attack responds to every step, and defenders must cover for each other. Snapshot models score one frame and ignore the response, and imitation learning only copies the average defender. Multi-agent RL learns from the delayed outcome, plans over the sequence and trains the defenders together. It also exploits any flaw in its simulator, so mine uses reactive attackers, a pass model calibrated to causal estimates, and testing on matches the models never saw.
 
 ## How
 
