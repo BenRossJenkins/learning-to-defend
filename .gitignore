@@ -1,0 +1,15 @@
+# Data lives outside the repo (competition rules: code only, no data)
+data/
+*.jsonl
+*.jsonl.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# Build artifacts
+outputs/
+*.parquet
+.DS_Store

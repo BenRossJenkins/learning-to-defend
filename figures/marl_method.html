@@ -1,0 +1,139 @@
+<meta charset="utf-8">
+<title>Learning to Defend: Method</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical figure for judges and coaches
+   IDEA an annotated match-analysis plate, like a printed tactics diagram with callouts and zoom lenses
+   PICTURE one real held-out moment on a full pitch, real Perth defenders vs RL agents, every model component pointed at
+   COLOUR light pitch green, Brisbane orange, Perth white, one magenta for the RL agents, grey callouts
+   TYPE Open Sans 800 titles + Open Sans text
+   LAYOUT title and finding across the top, the plate full width beneath, then architecture and evidence bands */
+:root{color-scheme:light;--bg:#fff;--ink:#1f2326;--muted:#5f666b;--line:#d9dcde;--grey:#6d7275;--pitch:#a9d6ad;--pitch2:#9fcfa4;--att:#f0842a;--def:#ffffff;--rl:#c2185b;--real:#1f2326;--panel:#f5f6f6}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+h2{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;font-weight:800;margin:0 0 6px}
+h3{font-size:17px;font-weight:700;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{font-size:18px;color:#33393d;max-width:80ch}
+.meta{color:var(--muted);font-size:14px}
+.plate{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plate svg{display:block;width:100%;min-width:980px;height:auto}
+.plate text{font-family:"Open Sans",system-ui,sans-serif}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{border:3px solid #7b8083;border-radius:14px;padding:18px 20px;background:#fff}
+.card h3{color:#4a5054}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 8px}
+.chip{border:3px solid #7b8083;border-radius:12px;padding:10px 14px;font-weight:700;color:#4a5054;background:#fff;font-size:15px}
+.chip small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.arrow{font-size:24px;color:#7b8083;font-weight:800}
+.tokens{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.tok{font:600 13px/1 "Open Sans",sans-serif;padding:7px 8px;border-radius:6px;background:#e7eaec;color:#3b4145}
+.tok.a{background:#fde3d0}.tok.now{background:var(--rl);color:#fff}.tok.q{background:#fff;border:2px dashed var(--rl);color:var(--rl)}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.track{position:relative;height:22px;background:linear-gradient(to right,transparent calc(50% - .5px),#e3e5e6 calc(50% - .5px),#e3e5e6 calc(50% + .5px),transparent calc(50% + .5px))}
+.bar{height:16px;border-radius:3px;background:#8b9195}
+.bar.rl{background:var(--rl)}
+.dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%)}
+.band2{position:absolute;top:3px;bottom:3px;background:#dfe2e4;border-radius:3px}
+.tick{position:absolute;top:0;bottom:0;width:2px;background:#5f666b}
+.val{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.erow{margin:12px 0}
+.ehead{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ehead b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.etrack{position:relative;height:20px;margin-top:5px;background:#eef0f1;border-radius:10px}
+.eaxis{position:relative;height:18px;font-size:12px;color:var(--muted);margin-top:2px}
+.eaxis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.vline{position:absolute;top:-3px;bottom:-3px;width:2px;background:#9aa0a4}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:14px;color:var(--muted)}
+ul.tight{margin:6px 0 0;padding-left:18px}ul.tight li{margin:3px 0;font-size:15px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;font-size:13px}.lede{font-size:16px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Learning to defend: method and evidence</h1>
+  <p class="lede">How the agents decide, how the simulator is held to causal evidence, and what survives a validation built to break it. The animated play is in <a href="marl_play.html">marl_play.html</a>.</p>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>How each agent decides</h2>
+  <p>Every 0.5&nbsp;s each of the five agents reads its own last 3.5&nbsp;s as interleaved state and action tokens. A causal transformer predicts the next velocity from everything up to the current state, never the future. The same network, first trained to imitate real defenders, is then improved with MAPPO.</p>
+  <div class="tokens" aria-label="Token sequence"><span class="tok">s−3.5s</span><span class="tok a">a</span><span class="tok">s−3s</span><span class="tok a">a</span><span class="tok">s−2.5s</span><span class="tok a">a</span><span class="tok">…</span><span class="tok">s−0.5s</span><span class="tok a">a</span><span class="tok now">s now</span><span class="tok q">a ?</span></div>
+  <div class="flow">
+    <div class="chip">State token<small>73 numbers: 11 opponents + velocities, 10 teammates, ball, self</small></div><span class="arrow">→</span>
+    <div class="chip">Causal transformer<small>3 layers · 4 heads · 128-d · ~600k params</small></div><span class="arrow">→</span>
+    <div class="chip">Gaussian velocity<small>shared by all 5 agents</small></div><span class="arrow">→</span>
+    <div class="chip">Physics caps<small>8 m/s · 6 m/s²</small></div><span class="arrow">→</span>
+    <div class="chip">Reactive simulator<small>attackers, ball, reward</small></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>Behaviour models (imitation)</h3><p>Held-out error predicting the next 0.5&nbsp;s, (m/s)²: defenders <b>0.098</b> vs 0.428 for keep-velocity; attackers <b>0.075</b> vs 0.245. History cuts error about 4×.</p></div>
+    <div class="card"><h3>MAPPO training</h3><p>512 episodes × 6 steps × 5 agents per iteration, 300 iterations. Centralised critic on all 22 players; learning rate 3e-5; each update stops once KL exceeds 0.03.</p></div>
+    <div class="card"><h3>Reward</h3><p>−100 × P(dangerous or line-breaking pass within 3&nbsp;s), from 36 position and history features (held-out AUC ≈ 0.70), minus 0.3 × squared distance from the defender behaviour model.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>What holds up, and what it rests on</h2>
+  <div class="grid" style="margin-top:14px">
+    <div class="card">
+      <h3>The ball responds to defenders as causal evidence says</h3>
+      <p class="note">Relative effect of a defender 1.5&nbsp;m vs 5&nbsp;m from a passing lane, on each fold's unseen matches.</p>
+      <div id="calib"></div>
+    </div>
+    <div class="card">
+      <h3>Advice predicts real danger beyond controls</h3>
+      <p class="note">t-value of deviation from the RL advice, with step-up, drop-off and sideways placebos in the model, on 20 held-out matches.</p>
+      <div id="valid"></div>
+      <p class="note" style="margin-top:8px">A dumb "always step up" policy alone scores t = 10–18: defenders drop off <i>because</i> attacks are dangerous. Placebo controls remove that.</p>
+    </div>
+    <div class="card">
+      <h3>In the simulator, danger falls 17%</h3>
+      <p class="note">P(dangerous pass within 3&nbsp;s) per 0.5&nbsp;s step, pooled over 20 held-out matches.</p>
+      <div id="sim"></div>
+      <p class="note" style="margin-top:8px">Model-based: agents drift 9.5&nbsp;m from real positions over 3&nbsp;s and the danger reward is not causally calibrated. The real-match test is the evidence.</p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:28px">
+    <div class="card"><h3>What the agents learned</h3><p>Average correction to the realistic defender: <b>0.52&nbsp;m/s towards their own goal</b> and 0.36&nbsp;m/s across, 0.91&nbsp;m/s in all. Once a pass in behind can punish stepping up, they drop off and tighten.</p></div>
+    <div class="card"><h3>Limits, stated plainly</h3><ul class="tight"><li>Only the first pass in each 3&nbsp;s window is simulated; later play replays.</li><li>Player-level credit was unstable (split-half ρ ≈ 0), so no player rankings.</li><li>Pose exists for 2 matches; tracking for 20 (13 teams).</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap"><p class="note">Data: SkillCorner A-League 2024/25 open data (tracking, dynamic events). All numbers come from 5-fold cross-fitting: each match is scored by models that never saw it. See the play: <a href="marl_play.html">marl_play.html</a>.</p></div></section>
+
+<script>
+{
+const calib = [["Fold 0", -12, -19], ["Fold 1", -12, -19], ["Fold 2", -7, -16], ["Fold 3", -8, -17], ["Fold 4", -12, -20]];
+const cpos = v => `${(Math.min(Math.max(-v, 0), 50) / 50) * 100}%`;
+const ctrack = (a, b, colour) => `<div class="etrack">
+  <span class="vline" style="left:${cpos(-10)}"></span><span class="vline" style="left:${cpos(-19)}"></span>
+  <span class="dot" style="left:${cpos(a)};background:${colour}"></span>
+  <span class="dot" style="left:${cpos(b)};background:${colour};border-radius:2px"></span></div>`;
+document.getElementById("calib").innerHTML =
+  `<div class="erow"><div class="ehead"><span>Uncalibrated model</span><b>−36% · −47%</b></div>${ctrack(-36, -47, "#b9bec1")}</div>` +
+  calib.map(([l, a, b]) => `<div class="erow"><div class="ehead"><span>${l}, calibrated</span><b>${a}% · ${b}%</b></div>${ctrack(a, b, "var(--rl)")}</div>`).join("") +
+  `<div class="eaxis">${[0, -10, -20, -30, -40, -50].map(v => `<span style="left:${cpos(v)}">${v}%</span>`).join("")}</div>
+   <p class="note" style="margin-top:6px">● chosen &nbsp;■ chosen and completed &nbsp;| grey lines: AIPW −10% and −19%</p>`;
+
+const valid = [["Dangerous pass within 3 s", 2.32, 0.17, 1.01, 3.12, "0.025"], ["Shot within 10 s", 2.39, -0.12, 0.92, 2.50, "0.010"],
+  ["Highest EPV", 1.09, -0.60, 0.98, 3.45, "0.38"], ["Ball lost", 0.16, 0.11, 0.86, 2.34, "0.87"]];
+const tp = t => `${((Math.min(Math.max(t, -4), 4) + 4) / 8) * 100}%`;
+document.getElementById("valid").innerHTML =
+  valid.map(([l, t, m, sd, mx, p]) => `<div class="erow"><div class="ehead"><span>${l}</span><b>t ${t.toFixed(2)} · p ${p}</b></div>
+    <div class="etrack"><span class="band2" style="left:${tp(m - 2 * sd)};right:calc(100% - ${tp(m + 2 * sd)});background:#d3d7da"></span>
+    <span class="vline" style="left:${tp(0)};background:#fff"></span>
+    <span class="tick" style="left:${tp(mx)}"></span>
+    <span class="dot" style="left:${tp(t)};background:var(--rl);width:15px;height:15px"></span></div></div>`).join("") +
+  `<div class="eaxis">${[-4, -2, 0, 2, 4].map(v => `<span style="left:${tp(v)}">${v}</span>`).join("")}</div>
+   <p class="note" style="margin-top:6px">● RL advice &nbsp;| grey: 200 shuffled fakes, mean ± 2 sd; dark tick: highest fake</p>`;
+
+const sim = [["Real defence", 9.61, false], ["Keep velocity", 9.51, false], ["Imitation", 9.18, false], ["RL agents", 7.96, true]];
+document.getElementById("sim").innerHTML = sim.map(([l, v, hi]) => `<div class="row"><span>${l}</span><div><div class="bar${hi ? " rl" : ""}" style="width:${(v / 10) * 100}%"></div></div><span class="val">${v.toFixed(2)}%</span></div>`).join("");
+
+}
+</script>

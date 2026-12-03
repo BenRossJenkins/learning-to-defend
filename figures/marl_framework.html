@@ -1,0 +1,351 @@
+<meta charset="utf-8">
+<title>Learning to Defend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical figure for judges and coaches
+   IDEA an annotated match-analysis plate, like a printed tactics diagram with callouts and zoom lenses
+   PICTURE one real held-out moment on a full pitch, real Perth defenders vs RL agents, every model component pointed at
+   COLOUR light pitch green, Brisbane orange, Perth white, one magenta for the RL agents, grey callouts
+   TYPE Open Sans 800 titles + Open Sans text
+   LAYOUT title and finding across the top, the plate full width beneath, then architecture and evidence bands */
+:root{color-scheme:light;--bg:#fff;--ink:#1f2326;--muted:#5f666b;--line:#d9dcde;--grey:#6d7275;--pitch:#a9d6ad;--pitch2:#9fcfa4;--att:#f0842a;--def:#ffffff;--rl:#c2185b;--real:#1f2326;--panel:#f5f6f6}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+h2{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;font-weight:800;margin:0 0 6px}
+h3{font-size:17px;font-weight:700;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{font-size:18px;color:#33393d;max-width:80ch}
+.meta{color:var(--muted);font-size:14px}
+.plate{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plate svg{display:block;width:100%;min-width:980px;height:auto}
+.plate text{font-family:"Open Sans",system-ui,sans-serif}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{border:3px solid #7b8083;border-radius:14px;padding:18px 20px;background:#fff}
+.card h3{color:#4a5054}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 8px}
+.chip{border:3px solid #7b8083;border-radius:12px;padding:10px 14px;font-weight:700;color:#4a5054;background:#fff;font-size:15px}
+.chip small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.arrow{font-size:24px;color:#7b8083;font-weight:800}
+.tokens{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.tok{font:600 13px/1 "Open Sans",sans-serif;padding:7px 8px;border-radius:6px;background:#e7eaec;color:#3b4145}
+.tok.a{background:#fde3d0}.tok.now{background:var(--rl);color:#fff}.tok.q{background:#fff;border:2px dashed var(--rl);color:var(--rl)}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.track{position:relative;height:22px;background:linear-gradient(to right,transparent calc(50% - .5px),#e3e5e6 calc(50% - .5px),#e3e5e6 calc(50% + .5px),transparent calc(50% + .5px))}
+.bar{height:16px;border-radius:3px;background:#8b9195}
+.bar.rl{background:var(--rl)}
+.dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%)}
+.band2{position:absolute;top:3px;bottom:3px;background:#dfe2e4;border-radius:3px}
+.tick{position:absolute;top:0;bottom:0;width:2px;background:#5f666b}
+.val{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.erow{margin:12px 0}
+.ehead{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ehead b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.etrack{position:relative;height:20px;margin-top:5px;background:#eef0f1;border-radius:10px}
+.eaxis{position:relative;height:18px;font-size:12px;color:var(--muted);margin-top:2px}
+.eaxis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.vline{position:absolute;top:-3px;bottom:-3px;width:2px;background:#9aa0a4}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:14px;color:var(--muted)}
+ul.tight{margin:6px 0 0;padding-left:18px}ul.tight li{margin:3px 0;font-size:15px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;font-size:13px}.lede{font-size:16px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Learning to defend from A-League tracking</h1>
+  <p class="lede">Five defenders become reinforcement-learning agents inside a simulator built from SkillCorner tracking, where attackers and the ball react to them. Across 20 held-out matches, moments where real defenders departed from the agents' advice were followed by more real shots (p&nbsp;=&nbsp;0.01) and dangerous passes (p&nbsp;≈&nbsp;0.03), beyond placebo and random-advice controls.</p>
+  <p class="meta" id="momentMeta"></p>
+</div></section>
+
+<section class="plate" aria-label="Annotated framework plate"><svg id="plate" viewBox="0 0 1600 1430" role="img" aria-label="Pitch with real defenders, RL agents, reactive attackers and pass, with callouts for each model component"></svg></section>
+
+<section class="band"><div class="wrap">
+  <h2>How each agent decides</h2>
+  <p>Every 0.5&nbsp;s each of the five agents reads its own last 3.5&nbsp;s as interleaved state and action tokens. A causal transformer predicts the next velocity from everything up to the current state, never the future. The same network, first trained to imitate real defenders, is then improved with MAPPO.</p>
+  <div class="tokens" aria-label="Token sequence"><span class="tok">s−3.5s</span><span class="tok a">a</span><span class="tok">s−3s</span><span class="tok a">a</span><span class="tok">s−2.5s</span><span class="tok a">a</span><span class="tok">…</span><span class="tok">s−0.5s</span><span class="tok a">a</span><span class="tok now">s now</span><span class="tok q">a ?</span></div>
+  <div class="flow">
+    <div class="chip">State token<small>73 numbers: 11 opponents + velocities, 10 teammates, ball, self</small></div><span class="arrow">→</span>
+    <div class="chip">Causal transformer<small>3 layers · 4 heads · 128-d · ~600k params</small></div><span class="arrow">→</span>
+    <div class="chip">Gaussian velocity<small>shared by all 5 agents</small></div><span class="arrow">→</span>
+    <div class="chip">Physics caps<small>8 m/s · 6 m/s²</small></div><span class="arrow">→</span>
+    <div class="chip">Reactive simulator<small>attackers, ball, reward</small></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>Behaviour models (imitation)</h3><p>Held-out error predicting the next 0.5&nbsp;s, (m/s)²: defenders <b>0.098</b> vs 0.428 for keep-velocity; attackers <b>0.075</b> vs 0.245. History cuts error about 4×.</p></div>
+    <div class="card"><h3>MAPPO training</h3><p>512 episodes × 6 steps × 5 agents per iteration, 300 iterations. Centralised critic on all 22 players; learning rate 3e-5; each update stops once KL exceeds 0.03.</p></div>
+    <div class="card"><h3>Reward</h3><p>−100 × P(dangerous or line-breaking pass within 3&nbsp;s), from 36 position and history features (held-out AUC ≈ 0.70), minus 0.3 × squared distance from the defender behaviour model.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>What holds up, and what it rests on</h2>
+  <div class="grid" style="margin-top:14px">
+    <div class="card">
+      <h3>The ball responds to defenders as causal evidence says</h3>
+      <p class="note">Relative effect of a defender 1.5&nbsp;m vs 5&nbsp;m from a passing lane, on each fold's unseen matches.</p>
+      <div id="calib"></div>
+    </div>
+    <div class="card">
+      <h3>Advice predicts real danger beyond controls</h3>
+      <p class="note">t-value of deviation from the RL advice, with step-up, drop-off and sideways placebos in the model, on 20 held-out matches.</p>
+      <div id="valid"></div>
+      <p class="note" style="margin-top:8px">A dumb "always step up" policy alone scores t = 10–18: defenders drop off <i>because</i> attacks are dangerous. Placebo controls remove that.</p>
+    </div>
+    <div class="card">
+      <h3>In the simulator, danger falls 17%</h3>
+      <p class="note">P(dangerous pass within 3&nbsp;s) per 0.5&nbsp;s step, pooled over 20 held-out matches.</p>
+      <div id="sim"></div>
+      <p class="note" style="margin-top:8px">Model-based: agents drift 9.5&nbsp;m from real positions over 3&nbsp;s and the danger reward is not causally calibrated. The real-match test is the evidence.</p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:28px">
+    <div class="card"><h3>What the agents learned</h3><p>Average correction to the realistic defender: <b>0.52&nbsp;m/s towards their own goal</b> and 0.36&nbsp;m/s across, 0.91&nbsp;m/s in all. Once a pass in behind can punish stepping up, they drop off and tighten.</p></div>
+    <div class="card"><h3>Limits, stated plainly</h3><ul class="tight"><li>Only the first pass in each 3&nbsp;s window is simulated; later play replays.</li><li>Player-level credit was unstable (split-half ρ ≈ 0), so no player rankings.</li><li>Pose exists for 2 matches; tracking for 20 (13 teams).</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap"><p class="note">Data: SkillCorner A-League 2024/25 open data (tracking, dynamic events). All numbers come from 5-fold cross-fitting: each match is scored by models that never saw it. Illustrated moment: <span id="momentNote"></span></p></div></section>
+
+<script>
+{
+const D = {"match":"Brisbane FC v Perth Glory","match_id":1925299,"fold":3,"length":105.0,"width":68.0,"attacking_team":"Brisbane FC","defending_team":"Perth Glory","minute":61,"attackers":[{"id":797298,"name":"A. Zimarino","number":43,"role":"RW"},{"id":560986,"name":"K. Jelacic","number":23,"role":"LW"},{"id":51002,"name":"J. O'Shea","number":26,"role":"LDM"},{"id":560882,"name":"F. B\u00e9renguer","number":10,"role":"AM"},{"id":69111,"name":"H. Bility","number":15,"role":"LCB"},{"id":287934,"name":"Walid Shour","number":8,"role":"RDM"},{"id":795537,"name":"T. Waddingham","number":16,"role":"CF"},{"id":50999,"name":"M. Freke","number":1,"role":"GK"},{"id":965697,"name":"L. Herrington","number":12,"role":"RCB"},{"id":560983,"name":"A. Burke-Gilroy","number":21,"role":"LB"},{"id":51043,"name":"H. Van Der Saag","number":17,"role":"RB"}],"defenders":[{"id":966112,"name":"A. Bugarija","number":16,"role":"CF"},{"id":560987,"name":"T. Ostler","number":20,"role":"RW"},{"id":795530,"name":"N. Pennington","number":7,"role":"LM"},{"id":560989,"name":"T. Mr\u010dela","number":29,"role":"LCB"},{"id":560984,"name":"D. Williams","number":9,"role":"CF"},{"id":51694,"name":"T. Gomulka","number":12,"role":"RM"},{"id":11897,"name":"J. Risdon","number":19,"role":"RB"},{"id":560985,"name":"C. Cook","number":13,"role":"GK"},{"id":809166,"name":"A. Lebib","number":24,"role":"RCB"},{"id":50982,"name":"R. Warland","number":2,"role":"LB"},{"id":966114,"name":"A. Faisal","number":21,"role":"LW"}],"ctrl_def":[1,6,2,4,8],"ctrl_att":[1,4,0,3,5],"carrier":9,"pass_index":12,"start_index":8,"real":{"att":[[[26.46,-10.37],[21.77,-0.97],[9.93,-7.19],[14.21,-19.19],[-2.36,-0.04],[9.04,-21.16],[26.69,-22.24],[-30.95,-2.23],[-4.09,-14.87],[10.73,17.89],[3.75,-26.69]],[[27.05,-9.02],[22.64,0.61],[11.62,-5.77],[15.67,-17.93],[-1.68,0.73],[9.23,-19.59],[28.22,-20.91],[-30.59,-1.78],[-3.45,-13.93],[12.47,19.42],[4.54,-26.48]],[[27.93,-7.8],[23.76,2.32],[13.5,-4.64],[16.94,-16.64],[-0.94,1.47],[9.42,-18.02],[29.72,-19.71],[-30.3,-1.34],[-2.7,-13.03],[14.47,20.93],[5.38,-26.16]],[[29.04,-6.83],[25.16,4.27],[15.48,-3.78],[18.13,-15.33],[-0.2,2.27],[9.74,-16.46],[31.2,-18.61],[-30.07,-0.94],[-1.95,-12.16],[16.77,22.51],[6.32,-25.74]],[[30.32,-5.99],[26.9,6.37],[17.43,-2.86],[19.44,-13.98],[0.58,3.19],[10.2,-14.91],[32.65,-17.61],[-29.73,-0.52],[-1.23,-11.29],[19.25,24.13],[7.38,-25.1]],[[31.68,-5.23],[29.0,8.38],[19.2,-1.75],[20.78,-12.66],[1.45,4.1],[10.85,-13.38],[33.98,-16.71],[-29.4,-0.1],[-0.49,-10.44],[21.48,25.64],[8.46,-24.17]],[[32.94,-4.66],[31.21,10.44],[20.72,-0.45],[22.15,-11.36],[2.36,4.99],[11.66,-11.8],[35.15,-15.85],[-29.07,0.31],[0.22,-9.6],[23.23,26.75],[9.62,-23.12]],[[34.08,-4.13],[32.97,12.66],[22.03,1.06],[23.52,-10.12],[3.17,5.91],[12.56,-10.2],[36.13,-15.09],[-28.76,0.7],[0.89,-8.77],[24.53,27.43],[10.9,-22.14]],[[35.09,-3.44],[34.23,14.58],[23.08,2.8],[24.83,-8.91],[3.94,6.79],[13.5,-8.56],[36.92,-14.41],[-28.49,1.06],[1.52,-7.92],[25.44,27.75],[12.18,-21.22]],[[35.94,-2.61],[35.04,16.21],[23.85,4.77],[26.04,-7.69],[4.67,7.64],[14.43,-6.91],[37.56,-13.78],[-28.25,1.36],[2.09,-7.11],[25.98,27.83],[13.43,-20.45]],[[36.59,-1.72],[35.43,17.6],[24.46,6.89],[27.1,-6.46],[5.35,8.47],[15.32,-5.28],[38.09,-13.08],[-28.06,1.66],[2.55,-6.33],[26.13,27.74],[14.65,-19.92]],[[37.02,-0.81],[35.46,18.75],[24.98,9.06],[27.98,-5.24],[5.96,9.31],[16.14,-3.66],[38.65,-12.4],[-27.81,1.93],[2.87,-5.55],[25.9,27.73],[15.88,-19.57]],[[37.23,0.08],[35.17,19.66],[25.38,11.2],[28.63,-4.04],[6.48,10.16],[16.84,-2.05],[39.08,-11.94],[-27.45,2.19],[3.13,-4.83],[25.42,27.96],[17.22,-19.55]],[[37.24,0.92],[34.65,20.32],[25.62,13.15],[29.02,-2.93],[6.91,11.0],[17.4,-0.47],[39.22,-11.54],[-27.12,2.36],[3.43,-4.15],[24.64,28.52],[18.57,-19.86]],[[37.07,1.66],[34.01,20.71],[25.75,14.69],[29.16,-1.97],[7.23,11.81],[17.83,1.08],[39.2,-11.15],[-26.75,2.42],[3.75,-3.58],[23.61,29.23],[19.84,-20.3]]],"dfn":[[[10.87,-16.5],[18.71,4.41],[22.22,-6.23],[28.87,-11.69],[4.65,-1.85],[20.37,-16.7],[27.24,3.8],[45.92,-0.41],[27.51,-6.36],[28.55,-20.32],[19.82,-22.76]],[[11.8,-15.18],[20.13,5.84],[22.65,-4.4],[29.51,-10.07],[6.09,-0.8],[21.34,-15.31],[27.69,4.53],[46.25,-0.09],[28.57,-5.17],[29.6,-18.74],[20.33,-21.31]],[[12.79,-13.82],[21.35,7.65],[23.32,-2.6],[30.42,-8.62],[7.42,0.33],[22.35,-13.96],[28.42,5.32],[46.59,0.15],[29.74,-3.83],[30.66,-17.23],[21.05,-19.99]],[[13.78,-12.45],[22.44,9.82],[24.34,-0.82],[31.61,-7.35],[8.72,1.4],[23.47,-12.66],[29.43,6.36],[46.96,0.45],[31.07,-2.34],[31.88,-15.68],[21.94,-18.73]],[[14.89,-11.06],[23.63,12.17],[25.6,0.93],[33.1,-6.29],[9.99,2.43],[24.72,-11.41],[30.66,7.72],[47.45,0.81],[32.59,-0.91],[33.31,-14.17],[22.95,-17.45]],[[16.11,-9.68],[24.95,14.68],[27.05,2.57],[34.7,-5.47],[11.34,3.24],[26.0,-10.19],[32.02,9.26],[48.01,1.01],[34.25,0.34],[34.85,-12.75],[24.09,-16.29]],[[17.43,-8.3],[26.31,17.17],[28.61,4.09],[36.24,-4.75],[12.76,3.88],[27.3,-9.04],[33.42,10.92],[48.53,1.09],[35.99,1.31],[36.33,-11.46],[25.25,-15.24]],[[18.8,-6.92],[27.61,19.4],[30.15,5.44],[37.56,-4.07],[14.19,4.6],[28.68,-7.99],[34.75,12.61],[48.98,1.05],[37.65,1.93],[37.67,-10.38],[26.37,-14.22]],[[20.13,-5.5],[28.5,21.28],[31.57,6.63],[38.54,-3.36],[15.69,5.37],[30.0,-7.06],[35.9,14.38],[49.36,1.02],[39.03,2.43],[38.74,-9.53],[27.4,-13.22]],[[21.37,-4.04],[28.83,22.79],[32.75,7.82],[39.14,-2.67],[17.29,6.21],[31.15,-6.13],[36.79,16.42],[49.6,1.0],[40.01,2.98],[39.44,-8.98],[28.33,-12.32]],[[22.46,-2.72],[28.67,23.94],[33.6,9.01],[39.44,-2.01],[18.75,7.13],[32.05,-5.16],[37.33,18.63],[49.7,1.05],[40.73,3.53],[39.84,-8.72],[29.12,-11.55]],[[23.29,-1.51],[28.05,24.67],[34.0,10.22],[39.57,-1.3],[19.97,8.29],[32.68,-4.16],[37.45,20.71],[49.65,1.17],[41.25,3.91],[40.11,-8.66],[29.77,-10.85]],[[23.83,-0.46],[27.43,25.08],[33.79,11.36],[39.53,-0.67],[21.11,9.72],[33.04,-3.12],[37.11,22.06],[49.49,1.22],[41.32,4.11],[40.27,-8.62],[30.28,-10.28]],[[24.12,0.4],[27.5,25.39],[33.04,12.44],[39.34,-0.14],[22.41,11.31],[33.24,-2.05],[36.39,22.37],[49.39,1.25],[40.87,4.37],[40.24,-8.5],[30.66,-9.75]],[[24.2,1.27],[27.99,25.61],[31.91,13.46],[39.03,0.28],[24.03,12.96],[33.39,-0.94],[35.52,21.85],[49.28,1.25],[40.15,4.79],[40.03,-8.24],[30.93,-9.27]]],"ball":[[10.86,-6.89],[12.82,-3.77],[17.11,6.7],[19.94,15.07],[21.75,21.14],[22.83,24.92],[23.79,26.19],[25.04,26.98],[26.19,27.17],[26.69,27.3],[26.38,27.0],[26.12,26.86],[25.87,21.64],[25.79,17.72],[25.75,14.69]],"danger":[10.02,10.51,14.24,17.63,24.39,14.76],"receiver":2,"success":true,"pass_probs":[0.13099999725818634,0.14000000059604645,0.5649999976158142,0.03700000047683716,0.01899999938905239,0.017999999225139618,0.07800000160932541,0.0010000000474974513,0.0020000000949949026,0.0,0.00800000037997961]},"rl":{"att":[[[26.46,-10.37],[21.77,-0.97],[9.93,-7.19],[14.21,-19.19],[-2.36,-0.04],[9.04,-21.16],[26.69,-22.24],[-30.95,-2.23],[-4.09,-14.87],[10.73,17.89],[3.75,-26.69]],[[27.05,-9.02],[22.64,0.61],[11.62,-5.77],[15.67,-17.93],[-1.68,0.73],[9.23,-19.59],[28.22,-20.91],[-30.59,-1.78],[-3.45,-13.93],[12.47,19.42],[4.54,-26.48]],[[27.93,-7.8],[23.76,2.32],[13.5,-4.64],[16.94,-16.64],[-0.94,1.47],[9.42,-18.02],[29.72,-19.71],[-30.3,-1.34],[-2.7,-13.03],[14.47,20.93],[5.38,-26.16]],[[29.04,-6.83],[25.16,4.27],[15.48,-3.78],[18.13,-15.33],[-0.2,2.27],[9.74,-16.46],[31.2,-18.61],[-30.07,-0.94],[-1.95,-12.16],[16.77,22.51],[6.32,-25.74]],[[30.32,-5.99],[26.9,6.37],[17.43,-2.86],[19.44,-13.98],[0.58,3.19],[10.2,-14.91],[32.65,-17.61],[-29.73,-0.52],[-1.23,-11.29],[19.25,24.13],[7.38,-25.1]],[[31.68,-5.23],[29.0,8.38],[19.2,-1.75],[20.78,-12.66],[1.45,4.1],[10.85,-13.38],[33.98,-16.71],[-29.4,-0.1],[-0.49,-10.44],[21.48,25.64],[8.46,-24.17]],[[32.94,-4.66],[31.21,10.44],[20.72,-0.45],[22.15,-11.36],[2.36,4.99],[11.66,-11.8],[35.15,-15.85],[-29.07,0.31],[0.22,-9.6],[23.23,26.75],[9.62,-23.12]],[[34.08,-4.13],[32.97,12.66],[22.03,1.06],[23.52,-10.12],[3.17,5.91],[12.56,-10.2],[36.13,-15.09],[-28.76,0.7],[0.89,-8.77],[24.53,27.43],[10.9,-22.14]],[[35.09,-3.44],[34.23,14.58],[23.08,2.8],[24.83,-8.91],[3.94,6.79],[13.5,-8.56],[36.92,-14.41],[-28.49,1.06],[1.52,-7.92],[25.44,27.75],[12.18,-21.22]],[[35.94,-2.61],[35.04,16.21],[23.85,4.77],[26.04,-7.69],[4.67,7.64],[14.43,-6.91],[37.56,-13.78],[-28.25,1.36],[2.09,-7.11],[25.98,27.83],[13.43,-20.45]],[[36.59,-1.72],[35.44,17.6],[24.46,6.89],[27.1,-6.46],[5.36,8.47],[15.33,-5.27],[38.09,-13.08],[-28.06,1.66],[2.55,-6.33],[26.13,27.74],[14.65,-19.92]],[[37.02,-0.81],[35.47,18.74],[24.98,9.06],[27.99,-5.24],[5.98,9.3],[16.15,-3.65],[38.65,-12.4],[-27.81,1.93],[2.87,-5.55],[25.9,27.73],[15.88,-19.57]],[[37.23,0.07],[35.19,19.64],[25.38,11.2],[28.64,-4.03],[6.52,10.13],[16.88,-2.05],[39.08,-11.94],[-27.45,2.19],[3.13,-4.83],[25.42,27.96],[17.22,-19.55]],[[37.24,0.9],[34.72,20.25],[25.62,13.15],[29.05,-2.9],[6.98,10.95],[17.51,-0.47],[39.22,-11.54],[-27.12,2.36],[3.43,-4.15],[24.64,28.52],[18.57,-19.86]],[[37.13,1.64],[34.17,20.54],[25.75,14.69],[29.24,-1.91],[7.34,11.71],[18.05,1.07],[39.2,-11.15],[-26.75,2.42],[3.75,-3.58],[23.61,29.23],[19.84,-20.3]]],"dfn":[[[10.87,-16.5],[18.71,4.41],[22.22,-6.23],[28.87,-11.69],[4.65,-1.85],[20.37,-16.7],[27.24,3.8],[45.92,-0.41],[27.51,-6.36],[28.55,-20.32],[19.82,-22.76]],[[11.8,-15.18],[20.13,5.84],[22.65,-4.4],[29.51,-10.07],[6.09,-0.8],[21.34,-15.31],[27.69,4.53],[46.25,-0.09],[28.57,-5.17],[29.6,-18.74],[20.33,-21.31]],[[12.79,-13.82],[21.35,7.65],[23.32,-2.6],[30.42,-8.62],[7.42,0.33],[22.35,-13.96],[28.42,5.32],[46.59,0.15],[29.74,-3.83],[30.66,-17.23],[21.05,-19.99]],[[13.78,-12.45],[22.44,9.82],[24.34,-0.82],[31.61,-7.35],[8.72,1.4],[23.47,-12.66],[29.43,6.36],[46.96,0.45],[31.07,-2.34],[31.88,-15.68],[21.94,-18.73]],[[14.89,-11.06],[23.63,12.17],[25.6,0.93],[33.1,-6.29],[9.99,2.43],[24.72,-11.41],[30.66,7.72],[47.45,0.81],[32.59,-0.91],[33.31,-14.17],[22.95,-17.45]],[[16.11,-9.68],[24.95,14.68],[27.05,2.57],[34.7,-5.47],[11.34,3.24],[26.0,-10.19],[32.02,9.26],[48.01,1.01],[34.25,0.34],[34.85,-12.75],[24.09,-16.29]],[[17.43,-8.3],[26.31,17.17],[28.61,4.09],[36.24,-4.75],[12.76,3.88],[27.3,-9.04],[33.42,10.92],[48.53,1.09],[35.99,1.31],[36.33,-11.46],[25.25,-15.24]],[[18.8,-6.92],[27.61,19.4],[30.15,5.44],[37.56,-4.07],[14.19,4.6],[28.68,-7.99],[34.75,12.61],[48.98,1.05],[37.65,1.93],[37.67,-10.38],[26.37,-14.22]],[[20.13,-5.5],[28.5,21.28],[31.57,6.63],[38.54,-3.36],[15.69,5.37],[30.0,-7.06],[35.9,14.38],[49.36,1.02],[39.03,2.43],[38.74,-9.53],[27.4,-13.22]],[[21.37,-4.04],[29.04,22.9],[32.7,7.76],[39.14,-2.67],[17.33,6.24],[31.15,-6.13],[36.71,16.26],[49.6,1.0],[40.07,2.93],[39.44,-8.98],[28.33,-12.32]],[[22.46,-2.72],[29.33,24.26],[33.44,8.8],[39.44,-2.01],[19.09,7.25],[32.05,-5.16],[37.09,18.18],[49.7,1.05],[40.77,3.41],[39.84,-8.72],[29.12,-11.55]],[[23.29,-1.51],[29.42,25.27],[33.76,9.75],[39.57,-1.3],[20.89,8.33],[32.68,-4.16],[36.91,19.86],[49.65,1.17],[41.18,3.83],[40.11,-8.66],[29.77,-10.85]],[[23.83,-0.46],[29.39,25.88],[33.81,10.61],[39.53,-0.67],[22.69,9.54],[33.04,-3.12],[36.27,21.12],[49.49,1.22],[41.49,4.17],[40.27,-8.62],[30.28,-10.28]],[[24.12,0.4],[29.37,26.08],[33.74,11.41],[39.34,-0.14],[24.47,10.94],[33.24,-2.05],[35.45,21.88],[49.39,1.25],[41.91,4.5],[40.24,-8.5],[30.66,-9.75]],[[24.2,1.27],[29.49,25.93],[33.69,12.1],[39.03,0.28],[26.08,12.39],[33.39,-0.94],[34.82,22.14],[49.28,1.25],[42.6,4.86],[40.03,-8.24],[30.93,-9.27]]],"ball":[[10.86,-6.89],[12.82,-3.77],[17.11,6.7],[19.94,15.07],[21.75,21.14],[22.83,24.92],[23.79,26.19],[25.04,26.98],[26.19,27.17],[26.69,27.3],[26.38,27.0],[26.12,26.86],[25.87,21.64],[25.79,17.72],[25.75,14.69]],"danger":[10.02,10.08,13.08,17.87,21.19,12.14],"receiver":2,"success":true,"pass_probs":[0.14000000059604645,0.13500000536441803,0.5590000152587891,0.03799999877810478,0.01899999938905239,0.01899999938905239,0.07900000363588333,0.0010000000474974513,0.0020000000949949026,0.0,0.00800000037997961]}};
+const SVGNS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("plate");
+const L = D.length, W = D.width, S = 14.5, XMIN = -8, PX = 350, PY = 270;
+const P = ([x, y]) => [PX + (x - XMIN) * S, PY + (W / 2 - y) * S];
+const START = D.start_index, END = START + 6, REL = D.pass_index - 1;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+let out = "";
+const add = s => { out += s; };
+const line = (a, b, st) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" ${st}/>`;
+const poly = (pts, st) => `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" ${st}/>`;
+const surname = n => esc(n.split(" ").slice(-1)[0]);
+
+// defs: arrowheads, pitch stripes, zoom clips
+add(`<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#6d7275"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c2185b"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1f2326"/></marker>
+<clipPath id="zA"><circle cx="1440" cy="560" r="150"/></clipPath>
+<clipPath id="pc"><rect x="350" y="250" width="905" height="905"/></clipPath>
+</defs>`);
+
+// pitch
+function pitch(scale, ox, oy, clip) {
+  const Q = ([x, y]) => [ox + (x - XMIN) * scale, oy + (W / 2 - y) * scale];
+  let s = clip ? `<g clip-path="url(#${clip})">` : "<g>";
+  const [x0, y0] = Q([-L / 2 - 3, W / 2 + 3]), [x1, y1] = Q([L / 2 + 3, -W / 2 - 3]);
+  s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="var(--pitch)"/>`;
+  for (let k = 0; k < 14; k++) if (k % 2) { const a = Q([-L / 2 + k * L / 14, W / 2]), b = Q([-L / 2 + (k + 1) * L / 14, -W / 2]); s += `<rect x="${a[0]}" y="${a[1]}" width="${b[0] - a[0]}" height="${b[1] - a[1]}" fill="var(--pitch2)"/>`; }
+  const st = `stroke="#fff" stroke-width="${scale > 9 ? 2.4 : 2}" opacity=".95"`;
+  const box = (dx, dy, side) => { const sx = side * L / 2; return poly([[sx, dy], [sx - side * dx, dy], [sx - side * dx, -dy], [sx, -dy]].map(Q), st); };
+  s += poly([[-L / 2, W / 2], [L / 2, W / 2], [L / 2, -W / 2], [-L / 2, -W / 2], [-L / 2, W / 2]].map(Q), st);
+  s += line(Q([0, W / 2]), Q([0, -W / 2]), st);
+  const c = Q([0, 0]); s += `<circle cx="${c[0]}" cy="${c[1]}" r="${9.15 * scale}" fill="none" ${st}/>`;
+  for (const side of [-1, 1]) { s += box(16.5, 20.16, side) + box(5.5, 9.16, side); const g1 = Q([side * L / 2, 3.66]), g2 = Q([side * (L / 2 + 1.6), -3.66]); s += `<rect x="${Math.min(g1[0], g2[0])}" y="${g1[1]}" width="${Math.abs(g2[0] - g1[0])}" height="${g2[1] - g1[1]}" fill="none" ${st}/>`; }
+  return { s, Q };
+}
+const main = pitch(S, PX, PY, "pc");
+add(main.s + "</g>");
+
+const real = D.real, rl = D.rl, ctrlD = new Set(D.ctrl_def), ctrlA = new Set(D.ctrl_att);
+const inViewEarly = p => p[0] > XMIN + 0.5;
+add('<g clip-path="url(#pc)">');
+// history trails (real context, -3.5 s to now)
+for (let k = 0; k < 11; k++) {
+  if (!inViewEarly(real.att[START][k]) && !inViewEarly(real.dfn[START][k])) continue;
+  add(poly(real.att.slice(1, START + 1).map(f => P(f[k])), `stroke="#c9651a" stroke-width="2" opacity=".45" stroke-dasharray="1 4" stroke-linecap="round"`));
+  add(poly(real.dfn.slice(1, START + 1).map(f => P(f[k])), `stroke="#5b6266" stroke-width="2" opacity=".45" stroke-dasharray="1 4" stroke-linecap="round"`));
+}
+// ball path (same receiver in both runs)
+add(poly(real.ball.slice(START, END + 1).map(P), `stroke="#1f2326" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#ahb)"`));
+// 3 s future: real (solid dark) vs RL (magenta dashed) for the 5 agents
+for (const k of ctrlD) {
+  add(poly(real.dfn.slice(START, END + 1).map(f => P(f[k])), `stroke="#1f2326" stroke-width="2.6"`));
+  add(poly(rl.dfn.slice(START, END + 1).map(f => P(f[k])), `stroke="var(--rl)" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ahr)"`));
+}
+// reactive attackers: their simulated paths with RL defenders
+for (const k of ctrlA) add(poly(rl.att.slice(START, END + 1).map(f => P(f[k])), `stroke="#c9651a" stroke-width="2.2" stroke-dasharray="5 4"`));
+// players at the takeover moment
+const dotAt = (pos, fill, stroke, r, label, ring) => {
+  const [x, y] = P(pos);
+  let s = ring ? `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="none" stroke="${ring}" stroke-width="2.2" stroke-dasharray="3 3"/>` : "";
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+  if (label != null) s += `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${fill === "#ffffff" ? "#1f2326" : "#fff"}">${esc(label)}</text>`;
+  return s;
+};
+const inView = p => p[0] > XMIN + 0.5;
+D.attackers.forEach((a, k) => { if (inView(real.att[START][k])) add(dotAt(real.att[START][k], "#f0842a", "#7a3a0b", 13, a.number, ctrlA.has(k) ? "#c9651a" : null)); });
+D.defenders.forEach((a, k) => { if (inView(real.dfn[START][k])) add(dotAt(real.dfn[START][k], "#ffffff", ctrlD.has(k) ? "#1f2326" : "#7d8387", 13, a.number)); });
+// ghosts at +3 s
+for (const k of ctrlD) { const [x, y] = P(rl.dfn[END][k]); add(`<circle cx="${x}" cy="${y}" r="12" fill="var(--rl)" fill-opacity=".2" stroke="var(--rl)" stroke-width="2.6"/>`); }
+for (const k of ctrlD) { const [x, y] = P(real.dfn[END][k]); add(`<circle cx="${x}" cy="${y}" r="7" fill="#1f2326"/>`); }
+const ball0 = P(real.ball[START]); add(`<circle cx="${ball0[0]}" cy="${ball0[1]}" r="6" fill="#fff" stroke="#1f2326" stroke-width="2"/>`);
+// names of the five agents: greedy placement around their +3 s ghost, avoiding players and other labels
+const taken = [];
+[...real.att[START], ...real.dfn[START], ...D.ctrl_def.map(k => real.dfn[END][k]), ...D.ctrl_def.map(k => rl.dfn[END][k])]
+  .forEach(p => { const [x, y] = P(p); taken.push([x - 13, y - 13, x + 13, y + 13]); });
+const hit = b => taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+for (const k of D.ctrl_def) {
+  const [x, y] = P(rl.dfn[END][k]), name = surname(D.defenders[k].name), w = name.length * 8.6;
+  const options = [[0, 34, "middle"], [0, -22, "middle"], [22, 6, "start"], [-22, 6, "end"], [26, 30, "start"], [-26, 30, "end"], [0, 52, "middle"]];
+  let pick = options[0];
+  for (const o of options) {
+    const x0 = o[2] === "middle" ? x + o[0] - w / 2 : o[2] === "start" ? x + o[0] : x + o[0] - w;
+    const box = [x0, y + o[1] - 14, x0 + w, y + o[1] + 3];
+    if (!hit(box)) { pick = o; taken.push(box); break; }
+  }
+  add(`<text x="${x + pick[0]}" y="${y + pick[1]}" text-anchor="${pick[2]}" font-size="15" font-weight="800" fill="var(--rl)" style="paint-order:stroke;stroke:#fff;stroke-width:4.5px">${name}</text>`);
+}
+add('</g>');
+
+// legend (top left, like a key on a printed plate)
+const lg = [["#f0842a", "circle", `${esc(D.attacking_team)} (attacking)`], ["#ffffff", "circle", `${esc(D.defending_team)} (defending)`],
+  ["#c9651a", "ring", "Reactive attacker (model-driven)"], ["#1f2326", "solid", "Real defender path, next 3 s"],
+  ["var(--rl)", "dash", "RL agent path, next 3 s"], ["#5b6266", "dots", "Real history, last 3.5 s"], ["#1f2326", "ball", "Ball path"]];
+add(`<text x="24" y="290" font-size="22" fill="#1f2326">Key</text>`);
+lg.forEach(([c, kind, t], i) => {
+  const y = 322 + i * 30;
+  if (kind === "circle") add(`<circle cx="38" cy="${y - 5}" r="8" fill="${c}" stroke="#555" stroke-width="1.5"/>`);
+  if (kind === "ring") add(`<circle cx="38" cy="${y - 5}" r="10" fill="none" stroke="${c}" stroke-width="2.2" stroke-dasharray="3 3"/>`);
+  if (kind === "solid") add(line([26, y - 5], [52, y - 5], `stroke="${c}" stroke-width="3"`));
+  if (kind === "dash") add(line([26, y - 5], [52, y - 5], `stroke="${c}" stroke-width="3" stroke-dasharray="7 4"`));
+  if (kind === "dots") add(line([26, y - 5], [52, y - 5], `stroke="${c}" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"`));
+  if (kind === "ball") add(line([26, y - 5], [52, y - 5], `stroke="${c}" stroke-width="2.2" stroke-dasharray="6 4"`));
+  add(`<text x="64" y="${y}" font-size="16" fill="#33393d">${t}</text>`);
+});
+// scale bar
+{ const x0 = 26, y0 = 548; add(line([x0, y0], [x0 + 10 * S, y0], `stroke="#1f2326" stroke-width="3"`) + line([x0, y0 - 8], [x0, y0 + 8], `stroke="#1f2326" stroke-width="3"`) + line([x0 + 10 * S, y0 - 8], [x0 + 10 * S, y0 + 8], `stroke="#1f2326" stroke-width="3"`) + `<text x="${x0 + 10 * S + 12}" y="${y0 + 5}" font-size="15" font-style="italic" font-weight="700">10 m</text>`); }
+add(`<text x="1250" y="262" text-anchor="end" font-size="16" font-weight="700" fill="#33393d">${esc(D.attacking_team)} attack →</text>`);
+
+// callouts: grey rounded boxes with elbow arrows
+function callout(x, y, w, lines, pts) {
+  const h = 22 + lines.length * 27;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" stroke="#7b8083" stroke-width="4"/>`;
+  lines.forEach((t, i) => { s += `<text x="${x + w / 2}" y="${y + 34 + i * 27}" text-anchor="middle" font-size="19.5" font-weight="700" fill="#5f666b">${t}</text>`; });
+  if (pts) s += `<path d="M${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L")}" fill="none" stroke="#7b8083" stroke-width="4" marker-end="url(#ah)"/>`;
+  return s;
+}
+const lebib = P(rl.dfn[END][D.ctrl_def[4]]);
+const releaseBall = P(real.ball[REL]);
+const carrierRel = P(real.att[REL][D.carrier]);
+const reactK = [...D.ctrl_att].sort((a, b) => real.att[START][a][0] - real.att[START][b][0])[0];
+const reactPt = P(real.att[START][reactK]);
+// history: point at the agent who moved most, at its own position 2 s ago, entering from above
+const movedMost = D.ctrl_def.reduce((b, c) => {
+  const d = a => Math.hypot(real.dfn[START][a][0] - real.dfn[END][a][0], real.dfn[START][a][1] - real.dfn[END][a][1]);
+  return d(c) > d(b) ? c : b; }, D.ctrl_def[0]);
+const histPt = P(real.dfn[START - 4][movedMost]);
+const topGhost = D.ctrl_def.map(k => P(rl.dfn[END][k])).sort((a, b) => a[1] - b[1])[0];
+add(callout(860, 24, 390, ["Five RL defenders (MAPPO): the", "outfield players nearest the ball", "pick a velocity every 0.5 s for 3 s."], [[1055, 127], [1055, topGhost[1]], [topGhost[0] + 18, topGhost[1]]]));
+add(callout(390, 24, 450, ["Reactive ball: at the real pass moment", "a pass model picks the receiver from", "simulated positions (causally calibrated)."], [[615, 127], [615, 190], [releaseBall[0], 190], [releaseBall[0], releaseBall[1] - 18]]));
+add(callout(20, 600, 300, ["History, not snapshots:", "each agent reads the", "real 3.5 s build-up", "before it acts."], [[320, 630], [histPt[0], 630], [histPt[0], histPt[1] - 10]]));
+add(callout(20, 790, 300, ["Reactive attackers: a", "behaviour transformer", "moves 5 off-ball", "attackers in response."], [[320, 850], [reactPt[0], 850], [reactPt[0], reactPt[1] + 22]]));
+add(callout(20, 980, 300, ["Realism anchor: agents", "are penalised for", "straying from how real", "defenders move."], null));
+add(callout(360, 1195, 400, ["Critic: sees all 22 players and the", "ball, used only to train the agents."], [[560, 1195], [560, 1162]]));
+
+// reward panel with this moment's danger curve
+{
+  const x = 800, y = 1190, w = 455, h = 222;
+  add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" stroke="#7b8083" stroke-width="4"/>`);
+  add(`<text x="${x + w / 2}" y="${y + 32}" text-anchor="middle" font-size="19.5" font-weight="700" fill="#5f666b">Reward: P(dangerous pass within 3 s)</text>`);
+  const gx = x + 58, gy = y + 52, gw = w - 150, gh = 120, ymax = 30;
+  const X = i => gx + (i / 5) * gw, Y = v => gy + gh - (v / ymax) * gh;
+  for (const v of [0, 10, 20, 30]) { add(line([gx, Y(v)], [gx + gw, Y(v)], `stroke="#e3e5e6" stroke-width="1"`)); add(`<text x="${gx - 10}" y="${Y(v) + 5}" text-anchor="end" font-size="13" fill="#5f666b">${v}%</text>`); }
+  real.danger.forEach((_, i) => add(`<text x="${X(i)}" y="${gy + gh + 20}" text-anchor="middle" font-size="13" fill="#5f666b">+${((i + 1) * 0.5).toFixed(1)}s</text>`));
+  add(poly(real.danger.map((v, i) => [X(i), Y(v)]), `stroke="#1f2326" stroke-width="3"`));
+  add(poly(rl.danger.map((v, i) => [X(i), Y(v)]), `stroke="var(--rl)" stroke-width="3.2" stroke-dasharray="8 5"`));
+  const li = real.danger.length - 1;
+  const yr = Y(real.danger[li]), yl = Y(rl.danger[li]), gap = Math.max(16 - Math.abs(yr - yl), 0) / 2;
+  add(`<text x="${X(li) + 10}" y="${(yr <= yl ? yr - gap : yr + gap) + 5}" font-size="14" font-weight="700" fill="#1f2326">real ${real.danger[li].toFixed(0)}%</text>`);
+  add(`<text x="${X(li) + 10}" y="${(yl < yr ? yl - gap : yl + gap) + 5}" font-size="14" font-weight="700" fill="var(--rl)">RL ${rl.danger[li].toFixed(0)}%</text>`);
+}
+
+// zoom A: what one agent sees (the agent that moved most)
+{
+  const k = D.ctrl_def.reduce((best, c) => {
+    const d = (a) => Math.hypot(real.dfn[START][a][0] - real.dfn[END][a][0], real.dfn[START][a][1] - real.dfn[END][a][1]);
+    return d(c) > d(best) ? c : best; }, D.ctrl_def[0]);
+  const me = real.dfn[START][k], zs = 11, cx = 1440, cy = 560, R = 150;
+  const Z = ([x, y]) => [cx + (x - me[0]) * zs, cy - (y - me[1]) * zs];
+  const src = P(me); add(`<circle cx="${src[0]}" cy="${src[1]}" r="16" fill="none" stroke="#1f2326" stroke-width="2"/>`);
+  add(line([src[0] + 16, src[1]], [cx - R * 0.98, cy - 30], `stroke="#1f2326" stroke-width="1.3" opacity=".45"`));
+  add(`<g clip-path="url(#zA)"><rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="var(--pitch)"/>`);
+  const dist = (p) => Math.hypot(p[0] - me[0], p[1] - me[1]);
+  const opp = real.att[START].map((p, i) => [dist(p), i]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+  const mates = real.dfn[START].map((p, i) => [dist(p), i]).filter(([, i]) => i !== k).sort((a, b) => a[0] - b[0]).slice(0, 2);
+  for (const [, i] of opp) { add(line(Z(me), Z(real.att[START][i]), `stroke="#c9651a" stroke-width="2" stroke-dasharray="4 3"`)); }
+  for (const [, i] of mates) { add(line(Z(me), Z(real.dfn[START][i]), `stroke="#5b6266" stroke-width="2" stroke-dasharray="4 3"`)); }
+  add(line(Z(me), Z(real.ball[START]), `stroke="#1f2326" stroke-width="2" stroke-dasharray="2 3"`));
+  for (const i of [2, 4, 6]) { const p = Z(real.dfn[START - i][k]); add(`<circle cx="${p[0]}" cy="${p[1]}" r="${7 - i / 2}" fill="#ffffff" fill-opacity=".6" stroke="#5b6266" stroke-width="1.2"/>`); }
+  real.att[START].forEach((p, i) => { const q = Z(p); add(`<circle cx="${q[0]}" cy="${q[1]}" r="12" fill="#f0842a" stroke="#7a3a0b" stroke-width="2"/><text x="${q[0]}" y="${q[1] + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${esc(D.attackers[i].number)}</text>`); });
+  real.dfn[START].forEach((p, i) => { const q = Z(p); add(`<circle cx="${q[0]}" cy="${q[1]}" r="12" fill="#fff" stroke="${i === k ? "var(--rl)" : "#7d8387"}" stroke-width="${i === k ? 3.5 : 2}"/><text x="${q[0]}" y="${q[1] + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#1f2326">${esc(D.defenders[i].number)}</text>`); });
+  const b = Z(real.ball[START]); add(`<circle cx="${b[0]}" cy="${b[1]}" r="6" fill="#fff" stroke="#1f2326" stroke-width="2"/></g>`);
+  add(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#1f2326" stroke-width="2.4"/>`);
+  add(`<text x="${cx}" y="${cy - R - 34}" text-anchor="middle" font-size="19" font-weight="800" fill="#33393d">What one agent sees</text>`);
+  add(`<text x="${cx}" y="${cy - R - 12}" text-anchor="middle" font-size="14" fill="#5f666b">${surname(D.defenders[k].name)}: nearest players, ball, own last 3 s</text>`);
+}
+
+// zoom B: the pass at release, real vs RL receiver probabilities
+{
+  const cx = 1440, cy = 1000, R = 150;
+  const top = real.pass_probs.map((p, i) => [p, i]).filter(([, i]) => i !== D.carrier).sort((a, b) => b[0] - a[0]).slice(0, 4);
+  add(`<circle cx="${carrierRel[0]}" cy="${carrierRel[1]}" r="16" fill="none" stroke="#1f2326" stroke-width="2"/>`);
+  add(line([carrierRel[0] + 16, carrierRel[1] + 6], [cx - R * 0.95, cy - 50], `stroke="#1f2326" stroke-width="1.3" opacity=".45"`));
+  add(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fdf2e9" stroke="#1f2326" stroke-width="2.4"/>`);
+  add(`<text x="${cx}" y="${cy - R - 34}" text-anchor="middle" font-size="19" font-weight="800" fill="#33393d">The pass, at release</text>`);
+  add(`<text x="${cx}" y="${cy - R - 12}" text-anchor="middle" font-size="14" fill="#5f666b">P(receiver): real defenders vs RL agents</text>`);
+  const bx = cx - 112, bw = 150;
+  top.forEach(([p, i], r) => {
+    const y = cy - 82 + r * 44, q = rl.pass_probs[i];
+    add(`<text x="${bx}" y="${y}" font-size="14" font-weight="700" fill="#33393d">${surname(D.attackers[i].name)}${i === real.receiver ? " ✓" : ""}</text>`);
+    add(`<rect x="${bx}" y="${y + 6}" width="${p * bw / 0.6}" height="9" rx="2" fill="#5f666b"/>`);
+    add(`<rect x="${bx}" y="${y + 17}" width="${q * bw / 0.6}" height="9" rx="2" fill="var(--rl)"/>`);
+    add(`<text x="${bx + bw + 46}" y="${y + 16}" text-anchor="end" font-size="13" font-weight="700" fill="#5f666b">${(p * 100).toFixed(1)}%</text>`);
+    add(`<text x="${bx + bw + 46}" y="${y + 28}" text-anchor="end" font-size="13" font-weight="700" fill="var(--rl)">${(q * 100).toFixed(1)}%</text>`);
+  });
+  ["Same receiver both times: the RL", "shape lowers danger, not the pass"].forEach((s, i) => add(`<text x="${cx}" y="${cy + 94 + i * 16}" text-anchor="middle" font-size="12.5" fill="#5f666b">${s}</text>`));
+}
+svg.innerHTML = out;
+
+// header meta and footnote
+const realSum = real.danger.reduce((a, b) => a + b, 0), rlSum = rl.danger.reduce((a, b) => a + b, 0);
+const maxShift = Math.max(...D.ctrl_def.map(k => Math.hypot(real.dfn[END][k][0] - rl.dfn[END][k][0], real.dfn[END][k][1] - rl.dfn[END][k][1])));
+document.getElementById("momentMeta").textContent =
+  `Plate: ${D.match}, scored by fold ${D.fold} models that never saw this match. ${D.attackers[D.carrier].name} has the ball; the RL agents stay within ${maxShift.toFixed(1)} m of the real defenders and lower summed danger over 3 s from ${realSum.toFixed(1)} to ${rlSum.toFixed(1)} points.`;
+document.getElementById("momentNote").textContent =
+  "a 90th-percentile RL gain among 33 comparable moments in this match (same receiver and pass outcome in both runs; median gain 0.3 points). It shows the mechanism, not a typical effect size.";
+
+// evidence charts (HTML rows)
+const calib = [["Fold 0", -12, -19], ["Fold 1", -12, -19], ["Fold 2", -7, -16], ["Fold 3", -8, -17], ["Fold 4", -12, -20]];
+const cpos = v => `${(Math.min(Math.max(-v, 0), 50) / 50) * 100}%`;
+const ctrack = (a, b, colour) => `<div class="etrack">
+  <span class="vline" style="left:${cpos(-10)}"></span><span class="vline" style="left:${cpos(-19)}"></span>
+  <span class="dot" style="left:${cpos(a)};background:${colour}"></span>
+  <span class="dot" style="left:${cpos(b)};background:${colour};border-radius:2px"></span></div>`;
+document.getElementById("calib").innerHTML =
+  `<div class="erow"><div class="ehead"><span>Uncalibrated model</span><b>−36% · −47%</b></div>${ctrack(-36, -47, "#b9bec1")}</div>` +
+  calib.map(([l, a, b]) => `<div class="erow"><div class="ehead"><span>${l}, calibrated</span><b>${a}% · ${b}%</b></div>${ctrack(a, b, "var(--rl)")}</div>`).join("") +
+  `<div class="eaxis">${[0, -10, -20, -30, -40, -50].map(v => `<span style="left:${cpos(v)}">${v}%</span>`).join("")}</div>
+   <p class="note" style="margin-top:6px">● chosen &nbsp;■ chosen and completed &nbsp;| grey lines: AIPW −10% and −19%</p>`;
+
+const valid = [["Dangerous pass within 3 s", 2.32, 0.17, 1.01, 3.12, "0.025"], ["Shot within 10 s", 2.39, -0.12, 0.92, 2.50, "0.010"],
+  ["Highest EPV", 1.09, -0.60, 0.98, 3.45, "0.38"], ["Ball lost", 0.16, 0.11, 0.86, 2.34, "0.87"]];
+const tp = t => `${((Math.min(Math.max(t, -4), 4) + 4) / 8) * 100}%`;
+document.getElementById("valid").innerHTML =
+  valid.map(([l, t, m, sd, mx, p]) => `<div class="erow"><div class="ehead"><span>${l}</span><b>t ${t.toFixed(2)} · p ${p}</b></div>
+    <div class="etrack"><span class="band2" style="left:${tp(m - 2 * sd)};right:calc(100% - ${tp(m + 2 * sd)});background:#d3d7da"></span>
+    <span class="vline" style="left:${tp(0)};background:#fff"></span>
+    <span class="tick" style="left:${tp(mx)}"></span>
+    <span class="dot" style="left:${tp(t)};background:var(--rl);width:15px;height:15px"></span></div></div>`).join("") +
+  `<div class="eaxis">${[-4, -2, 0, 2, 4].map(v => `<span style="left:${tp(v)}">${v}</span>`).join("")}</div>
+   <p class="note" style="margin-top:6px">● RL advice &nbsp;| grey: 200 shuffled fakes, mean ± 2 sd; dark tick: highest fake</p>`;
+
+const sim = [["Real defence", 9.61, false], ["Keep velocity", 9.51, false], ["Imitation", 9.18, false], ["RL agents", 7.96, true]];
+document.getElementById("sim").innerHTML = sim.map(([l, v, hi]) => `<div class="row"><span>${l}</span><div><div class="bar${hi ? " rl" : ""}" style="width:${(v / 10) * 100}%"></div></div><span class="val">${v.toFixed(2)}%</span></div>`).join("");
+}
+</script>
