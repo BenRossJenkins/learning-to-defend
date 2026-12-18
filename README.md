@@ -4,7 +4,7 @@
 
 SkillCorner × PySport Analytics Cup 2.0 · USA · Football · Theme: *Defensive Positioning*
 
-**Video:** https://youtu.be/VIDEO_ID
+**Video:** https://www.youtube.com/watch?v=kKUFCEJ1gX0
 
 When the opposition has the ball, which defenders should step up and which should drop? This project answers that for any moment of a real match. RL agents trained on A-League tracking data take the defenders' place and replay the moment while the attackers react. In 20 matches the models never saw, they cut the chance of a dangerous pass by 17%, and real defenses conceded more dangerous passes when they departed from the agents' advice. The lesson for A-League teams is to drop off more.
 
