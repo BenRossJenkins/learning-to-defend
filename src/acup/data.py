@@ -110,7 +110,7 @@ EVENT_XY_COLUMNS = [
 def to_pitch_coordinates(events: pd.DataFrame) -> pd.DataFrame:
     """Flip event coordinates from attacking-direction space into absolute pitch space.
 
-    Dynamic events are normalised so the attacking team always plays left to right,
+    Dynamic events are normalized so the attacking team always plays left to right,
     while tracking is in absolute pitch coordinates. Joining the two without this
     flip silently corrupts every event whose ``attacking_side`` is ``right_to_left``
     — about half of them — because the error is a sign change rather than noise.

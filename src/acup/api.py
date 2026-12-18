@@ -13,7 +13,7 @@
 At the takeover frame, the 5 outfield defenders nearest the ball either make their recorded
 moves or follow the MAPPO policy for 3 s. The pass model is random (who receives, whether it
 arrives), so ``simulate`` averages over ``draws`` replays, using the same draws for both arms.
-Coordinates are in metres from the pitch centre with the attacking team moving towards +x.
+Coordinates are in meters from the pitch center with the attacking team moving towards +x.
 """
 
 from __future__ import annotations
@@ -121,7 +121,7 @@ class Simulator:
         return Simulation(frame, eps, one(real), one(rl), draws)
 
     def evaluate(self, m: MatchArrays, stride: int = 5) -> pd.DataFrame:
-        """Every usable moment: summed danger over 3 s for the real defence and for the agents."""
+        """Every usable moment: summed danger over 3 s for the real defense and for the agents."""
         eps = self._episodes(m, m.frame0 + np.arange(0, len(m.ball), stride))
         real, rl = self._both(m, eps)
         return pd.DataFrame({"frame": eps.start_f + m.frame0, "team_in_possession": [k.split("_")[0] for k in eps.phase_key],

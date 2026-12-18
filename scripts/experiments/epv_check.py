@@ -34,7 +34,7 @@ def main() -> None:
     with Pool(6) as pool:
         data = pd.concat(pool.map(one_match, match_ids()), ignore_index=True)
     y = data["epv"].to_numpy()
-    print(f"{len(data)} labelled states from {data['match_id'].nunique()} matches, mean EPV {y.mean():.4f}")
+    print(f"{len(data)} labeled states from {data['match_id'].nunique()} matches, mean EPV {y.mean():.4f}")
 
     for name, cols in SETS.items():
         pred = np.zeros(len(data))

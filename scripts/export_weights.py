@@ -1,6 +1,6 @@
 """Bundle one fold's trained models into the package (src/acup/weights/) for acup.api.
 
-Saves the MAPPO actor, the attacker behaviour model, the danger reward model and the
+Saves the MAPPO actor, the attacker behavior model, the danger reward model and the
 calibrated pass model, plus the matches that fold held out (out-of-sample for these weights).
 
 Usage: python scripts/export_weights.py [--fold 3] [--bc-weight 0.3]

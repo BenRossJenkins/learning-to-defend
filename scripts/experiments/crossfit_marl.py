@@ -87,7 +87,7 @@ def aggregate(out: Path) -> None:
           f"{data[['match_id', 'phase_key']].drop_duplicates().shape[0]} possessions")
     print(evals.groupby("policy")[["epv_gain_pts", "share_better_than_real", "final_shift_m"]].mean().round(3))
 
-    # Controls are standardised within fold (each fold has its own danger model).
+    # Controls are standardized within fold (each fold has its own danger model).
     controls = data.filter(regex=r"^x\d+$").assign(predicted_danger=data["predicted_danger"])
     controls = controls.groupby(data["fold"]).transform(lambda c: (c - c.mean()) / (c.std() + 1e-9)).to_numpy()
     fold_dummies = pd.get_dummies(data["fold"], drop_first=True).to_numpy(float)

@@ -4,7 +4,7 @@ For each fold, scripts/pass_model.py --fold K and scripts/train_reactive.py --fo
 must have run. This script:
   * averages the held-out simulator tables across folds;
   * runs the placebo-controlled external check on all 20 matches (fold fixed effects,
-    controls standardised within fold, SE clustered by possession);
+    controls standardized within fold, SE clustered by possession);
   * falsifies it against shuffled-MAPPO and random-direction fakes (shuffled within fold),
     reporting permutation p-values.
 
@@ -61,7 +61,7 @@ def main() -> None:
     real_danger = np.average(sims.loc[sims["defence"].str.startswith("real"), "danger_pts_per_step"],
                              weights=sims.loc[sims["defence"].str.startswith("real"), "n"])
     pd.set_option("display.width", 220)
-    print(f"\nSimulator, pooled over 5 held-out folds (real recorded defence: {real_danger:.3f} danger pts per step):")
+    print(f"\nSimulator, pooled over 5 held-out folds (real recorded defense: {real_danger:.3f} danger pts per step):")
     print(pooled_sim.round(3).to_string())
 
     deviation = lambda policy: np.linalg.norm(real - policy, axis=-1).mean(-1)

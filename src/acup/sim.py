@@ -1,6 +1,6 @@
 """A data-driven multi-agent environment for defensive positioning.
 
-States come from SkillCorner tracking, normalised so the team in possession
+States come from SkillCorner tracking, normalized so the team in possession
 always attacks towards +x. Controlled defenders choose velocities every 0.5 s;
 attackers, the ball and uncontrolled defenders replay what really happened
 (log replay), so attackers do not yet react to the agents.
@@ -121,7 +121,7 @@ BALL_ONLY = ["ball_x", "ball_abs_y", "ball_goal_dist"]
 
 
 def features(att: np.ndarray, dfn: np.ndarray, gk: np.ndarray, ball: np.ndarray, length: float) -> np.ndarray:
-    """Position features for a batch of normalised states (attack towards +x).
+    """Position features for a batch of normalized states (attack towards +x).
 
     att, dfn: (N, 11, 2); gk: (N, 11) bool marking the defending goalkeeper; ball: (N, 2).
     """
@@ -218,7 +218,7 @@ def outcome_frames(match_id: int, outcome: str, root=None) -> dict[int, np.ndarr
 
 
 def danger_training_set(m: MatchArrays, outcome: str = "shot_10s", stride: int = 5, root=None) -> pd.DataFrame:
-    """In-possession frames labelled 1 if the outcome happens for the team in possession within its window."""
+    """In-possession frames labeled 1 if the outcome happens for the team in possession within its window."""
     window = OUTCOMES[outcome]
     frames_by_team = outcome_frames(m.match_id, outcome, root)
     rows = []
@@ -278,7 +278,7 @@ def fit_epv(train: pd.DataFrame, cv: bool = True) -> tuple[HistGradientBoostingR
 
 @dataclass
 class Episodes:
-    """Real trajectories for a batch of episode starts, in normalised coordinates."""
+    """Real trajectories for a batch of episode starts, in normalized coordinates."""
 
     att: np.ndarray        # (E, H+2, 11, 2) index k+1 is step k; index 0 is 0.5 s before start
     dfn: np.ndarray        # (E, H+2, 11, 2) same indexing

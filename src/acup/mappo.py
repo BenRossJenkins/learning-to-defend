@@ -1,8 +1,8 @@
-"""Behaviour cloning and MAPPO for the defending environment in ``acup.sim``.
+"""Behavior cloning and MAPPO for the defending environment in ``acup.sim``.
 
 One actor is shared by all controlled defenders (parameter sharing); each sees
 its own egocentric observation. A centralised critic sees the whole pitch.
-The reward adds a penalty for straying from the behaviour-cloned policy, so the
+The reward adds a penalty for straying from the behavior-cloned policy, so the
 agents improve on realistic defending rather than exploiting the EPV surrogate.
 """
 
@@ -74,7 +74,7 @@ class Actor(nn.Module):
         return torch.distributions.Normal(self.mean(obs), self.log_std.exp())
 
 
-# --------------------------------------------------------------------------- behaviour cloning
+# --------------------------------------------------------------------------- behavior cloning
 
 def bc_dataset(ep: Episodes) -> tuple[np.ndarray, np.ndarray]:
     """Real (observation, next-step velocity) pairs for the controlled defenders."""

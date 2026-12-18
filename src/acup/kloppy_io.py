@@ -4,7 +4,7 @@
     from acup.kloppy_io import from_kloppy
     m = from_kloppy(sportec.load_tracking(...), events=sportec.load_event(...))
 
-Positions are converted to metres from the pitch centre, with the home team attacking +x
+Positions are converted to meters from the pitch center, with the home team attacking +x
 all match, and resampled to 10 Hz. Possession comes from each frame's ``ball_owning_team``.
 Passes, needed for the reactive ball, come from an optional kloppy EventDataset; without
 them the ball replays the recording.

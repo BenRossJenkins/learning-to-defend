@@ -36,7 +36,7 @@ def main() -> None:
         data = pd.concat(pool.map(partial(one_match, outcome=outcome),
                                   [m for m in match_ids() if m not in EVAL_MATCHES]), ignore_index=True)
     y = data["label"].to_numpy()
-    print(f"{len(data)} labelled frames from {data['match_id'].nunique()} matches, {outcome} rate {y.mean():.3f}")
+    print(f"{len(data)} labeled frames from {data['match_id'].nunique()} matches, {outcome} rate {y.mean():.3f}")
     base = log_loss(y, np.full(len(y), y.mean()))
     for name, cols in SETS.items():
         pred = np.zeros(len(data))

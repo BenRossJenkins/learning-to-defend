@@ -1,4 +1,4 @@
-"""Decision Transformer for defending: offline RL as sequence modelling.
+"""Decision Transformer for defending: offline RL as sequence modeling.
 
 Learns directly from recorded A-League defending, with no simulator in training.
 Each defender's last 4 s are a sequence of (return-to-go, state, action) tokens

@@ -6,7 +6,7 @@ never say *which defender* was responsible for covering it. This module recovers
 the geometry that a defender-level answer needs: for every option, where each
 defending player stood relative to the passing lane and to the receiver.
 
-Distances are in metres on SkillCorner's pitch frame (origin at the centre spot,
+Distances are in meters on SkillCorner's pitch frame (origin at the center spot,
 x along the long axis).
 """
 
@@ -108,7 +108,7 @@ def defender_features(match: Match, match_id: int, root=None, frame_offset: int 
 def option_summary(features: pd.DataFrame, lane_radius: float = 3.0) -> pd.DataFrame:
     """Collapse per-defender geometry to one row per passing option.
 
-    ``lane_radius`` is the corridor half-width, in metres, within which a defender
+    ``lane_radius`` is the corridor half-width, in meters, within which a defender
     counts as contesting the lane.
     """
     in_lane = features["blocks_lane"]

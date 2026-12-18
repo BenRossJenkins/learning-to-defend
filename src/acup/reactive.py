@@ -2,7 +2,7 @@
 
 Each episode holds 3.5 s of real context, then 3 s in which:
   * the 5 outfield defenders nearest the ball are RL agents (causal-transformer policies);
-  * the 5 off-ball attackers nearest the ball move by an attacker behaviour model that
+  * the 5 off-ball attackers nearest the ball move by an attacker behavior model that
     sees the simulated positions, so the attack reacts to the agents;
   * the first real pass in the window keeps its timing, but a causally calibrated pass model
     picks the receiver from the simulated positions and decides whether it arrives; the ball

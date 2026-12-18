@@ -15,7 +15,7 @@ HIST_DEFENCE = ["def_mean_vx", "def_mean_speed", "closing_speed", "line_change_2
 
 
 def history_features(att, dfn, gk, ball, att_p, dfn_p, ball_p, dfn_2s, ball_2s) -> np.ndarray:
-    """Dynamics over the last 0.5 s / 2 s, normalised attack-towards-+x. Inputs batched (N, ...)."""
+    """Dynamics over the last 0.5 s / 2 s, normalized attack-towards-+x. Inputs batched (N, ...)."""
     bv = (ball - ball_p) / 0.5
     av = (att - att_p) / 0.5
     dv = (dfn - dfn_p) / 0.5

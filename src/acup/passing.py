@@ -1,6 +1,6 @@
 """A learned pass model: who the carrier passes to, and whether the pass arrives.
 
-Trained on real passes at the moment of release, with every player normalised so
+Trained on real passes at the moment of release, with every player normalized so
 the attack runs towards +x. Each of the carrier's teammates is a candidate,
 described by geometry that defenders influence (lane cover, separation, being
 beyond the last line). A shared scorer plus a softmax over candidates gives the

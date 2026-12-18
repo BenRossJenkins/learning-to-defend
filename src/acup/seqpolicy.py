@@ -2,7 +2,7 @@
 
 Each player's last K steps (0.5 s each) are interleaved as [s1, a1, s2, a2, ...];
 the action at step t is predicted from every token up to s_t, so the model sees
-the build-up but never the future. Used as the behaviour model for both teams,
+the build-up but never the future. Used as the behavior model for both teams,
 as the realism anchor, and as the RL actor.
 """
 

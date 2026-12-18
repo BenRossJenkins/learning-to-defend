@@ -1,6 +1,6 @@
 """Train multi-agent defenders and evaluate them on held-out matches.
 
-Steps: fit the EPV surrogate on the training matches, build episodes, behaviour-
+Steps: fit the EPV surrogate on the training matches, build episodes, behavior-
 clone real defenders, train MAPPO with a BC penalty, then compare policies on
 matches never used for the surrogate, the imitation policy or RL.
 
@@ -114,7 +114,7 @@ def main() -> None:
     }, bc, sigma_bc, data["eval_match"])
     pd.set_option("display.width", 200)
     print(f"\nHeld-out matches, bc_weight={args.bc_weight} "
-          f"({args.reward} points below the real defence over 3 s; positive = better defending):")
+          f"({args.reward} points below the real defense over 3 s; positive = better defending):")
     print(table.round(3).to_string(index=False))
     print(per_match[per_match["policy"] == "MAPPO"].round(3).to_string(index=False))
 

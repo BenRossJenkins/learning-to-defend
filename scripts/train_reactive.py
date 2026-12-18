@@ -1,6 +1,6 @@
 """Reactive, history-aware multi-agent RL for defending.
 
-1. Behaviour models (causal transformers) for defenders and attackers, from real play.
+1. Behavior models (causal transformers) for defenders and attackers, from real play.
 2. A dangerous-pass reward model with history features.
 3. MAPPO: 5 transformer defender agents vs 5 reactive attacker models, anchored to realism.
 4. Evaluation on held-out matches: simulator table and the external check against real outcomes.
@@ -85,7 +85,7 @@ def evaluate(env: ReactiveEnv, eps: ReactiveEpisodes, policies: dict, match_of: 
 
 
 class Shifted:
-    """Placebo policy: a behaviour model plus a constant velocity shift (m/s, attack towards +x)."""
+    """Placebo policy: a behavior model plus a constant velocity shift (m/s, attack towards +x)."""
 
     def __init__(self, model, shift):
         self.model, self.shift = model, torch.tensor(shift, dtype=torch.float32)
@@ -171,10 +171,10 @@ def main() -> None:
     danger = ProbaModel(clf.fit(np.column_stack([D["snap"], D["hist"]]), D["label"]))
     print(f"reward model: {len(D['label'])} frames, dangerous-pass rate {D['label'].mean():.3f}", flush=True)
 
-    # Behaviour models.
+    # Behavior models.
     models, reports = {}, {}
     for team in ("def", "att"):
-        print(f"behaviour model: {team}", flush=True)
+        print(f"behavior model: {team}", flush=True)
         models[team], reports[team] = train_bc(*bc_windows(train_eps, team), bc_windows(eval_eps, team, every=4),
                                                device, epochs=args.bc_epochs)
         print(f"  held-out MSE {reports[team]['valid_mse_last']:.3f} vs keep-velocity "

@@ -71,9 +71,9 @@ ul.tight{margin:6px 0 0;padding-left:18px}ul.tight li{margin:3px 0;font-size:15p
     <div class="chip">Reactive simulator<small>attackers, ball, reward</small></div>
   </div>
   <div class="grid" style="margin-top:18px">
-    <div class="card"><h3>Behaviour models (imitation)</h3><p>Held-out error predicting the next 0.5&nbsp;s, (m/s)²: defenders <b>0.098</b> vs 0.428 for keep-velocity; attackers <b>0.075</b> vs 0.245. History cuts error about 4×.</p></div>
+    <div class="card"><h3>Behavior models (imitation)</h3><p>Held-out error predicting the next 0.5&nbsp;s, (m/s)²: defenders <b>0.098</b> vs 0.428 for keep-velocity; attackers <b>0.075</b> vs 0.245. History cuts error about 4×.</p></div>
     <div class="card"><h3>MAPPO training</h3><p>512 episodes × 6 steps × 5 agents per iteration, 300 iterations. Centralised critic on all 22 players; learning rate 3e-5; each update stops once KL exceeds 0.03.</p></div>
-    <div class="card"><h3>Reward</h3><p>−100 × P(dangerous or line-breaking pass within 3&nbsp;s), from 36 position and history features (held-out AUC ≈ 0.70), minus 0.3 × squared distance from the defender behaviour model.</p></div>
+    <div class="card"><h3>Reward</h3><p>−100 × P(dangerous or line-breaking pass within 3&nbsp;s), from 36 position and history features (held-out AUC ≈ 0.70), minus 0.3 × squared distance from the defender behavior model.</p></div>
   </div>
 </div></section>
 
@@ -132,7 +132,7 @@ document.getElementById("valid").innerHTML =
   `<div class="eaxis">${[-4, -2, 0, 2, 4].map(v => `<span style="left:${tp(v)}">${v}</span>`).join("")}</div>
    <p class="note" style="margin-top:6px">● RL advice &nbsp;| grey: 200 shuffled fakes, mean ± 2 sd; dark tick: highest fake</p>`;
 
-const sim = [["Real defence", 9.61, false], ["Keep velocity", 9.51, false], ["Imitation", 9.18, false], ["RL agents", 7.96, true]];
+const sim = [["Real defense", 9.61, false], ["Keep velocity", 9.51, false], ["Imitation", 9.18, false], ["RL agents", 7.96, true]];
 document.getElementById("sim").innerHTML = sim.map(([l, v, hi]) => `<div class="row"><span>${l}</span><div><div class="bar${hi ? " rl" : ""}" style="width:${(v / 10) * 100}%"></div></div><span class="val">${v.toFixed(2)}%</span></div>`).join("");
 
 }
