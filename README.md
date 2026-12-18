@@ -46,7 +46,7 @@ One weakness of RL is that agents learn whatever works in their simulator, even 
 
 ## Open-source potential
 
-`acup` is a pip-installable package with pretrained weights (`pip install git+https://github.com/BenRossJenkins/learning-to-defend`). Any provider's tracking loads through **kloppy**:
+`acup` is a pip-installable package with pretrained weights (`pip install git+https://github.com/BenRossJenkins/learning-to-defend@v0.1.0`). Any provider's tracking loads through **kloppy**:
 
 ```python
 from acup.api import Simulator
